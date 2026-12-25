@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-25
-Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the HUD design is being picked and a scripted client run has tried damage, items, an enemy and the viewers.
+Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the picked HUD and Health tab are in and a scripted client run has tried damage, items, a drag treatment, an enemy and the viewers.
 Spend: none
 
 ## Foundation
@@ -10,7 +10,7 @@ Spend: none
 ## First iteration
 - [x] Limb health, injuries, energy and hydration, enemies with limbs (w:4)
 - [x] 58 items with models, recipes and chest loot (w:3)
-- [~] HUD: picked design with body figure (placeholder in place) (w:3)
+- [x] HUD: block figure in the corner, Health tab on the gear and inventory screens, medicine dragged onto limbs (w:3)
 - [x] Unit tests and headless self test pass locally (w:2)
 - [~] Lint and review done, client tour run; open review items and smoke gate left (w:2)
 - [ ] Casey has played it and approved it (w:1)

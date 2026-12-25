@@ -185,7 +185,81 @@ public final class Tour {
         });
     }
 
+    /** The HUD and the Health tab: hurt, photographed, and a bandage put on the left arm. */
+    private static void hud() {
+        then(1, () -> {
+            Minecraft.getInstance().getWindow().setWindowed(1920, 1080);
+            Minecraft.getInstance().options.guiScale().set(2);
+        });
+        command(1, "time set noon");
+        command(1, "gamerule spawn_mobs false");
+        command(1, "tp @s 0.5 " + g + " 0.5 0 10");
+        shot(30, "healthy");
+        command(1, "oi heavybleed left_arm");
+        command(1, "oi bleed head");
+        command(1, "oi fracture left_leg");
+        command(1, "oi hurt chest 6");
+        command(1, "oi hurt right_arm 12");
+        command(1, "oi needs 62 18");
+        command(1, "effect give @s minecraft:poison 30");
+        shot(10, "injured");
+        if (net.neoforged.fml.ModList.get().isLoaded("oa")) {
+            then(2, () -> onServer(player -> {
+                try {
+                    Class.forName("com.itmecasey.oa.bench.GearMenu").getMethod("open", ServerPlayer.class).invoke(null, player);
+                } catch (ReflectiveOperationException e) {
+                    System.out.println("OI-TOUR no gear window " + e);
+                }
+            }));
+        } else {
+            then(2, () -> Minecraft.getInstance().gui.setScreen(new InventoryScreen(Minecraft.getInstance().player)));
+        }
+        shot(20, "closed_tab");
+        then(2, () -> tab("open", true));
+        shot(10, "tab");
+        then(2, () -> onServer(player -> {
+            player.containerMenu.setCarried(new ItemStack(Content.ITEMS.get("pressure_bandage")));
+            player.containerMenu.broadcastChanges();
+        }));
+        shot(10, "drag");
+        then(2, () -> {
+            try {
+                var screen = Minecraft.getInstance().gui.screen();
+                System.out.println("OI-TOUR screen " + screen.getClass().getName() + " holding " + Minecraft.getInstance().player.containerMenu.getCarried());
+                var click = Class.forName("com.itmecasey.oi.neoforge.client.HealthTab").getDeclaredMethod("click",
+                        net.minecraft.client.gui.screens.Screen.class, double.class, double.class, int.class, boolean.class);
+                click.setAccessible(true);
+                click.invoke(null, screen, (double) ((int) tab("left", null) + 9 + 45), (double) ((int) tab("top", null) + 21 + 40), 0, false);
+            } catch (ReflectiveOperationException e) {
+                System.out.println("OI-TOUR click failed " + e);
+            }
+        });
+        shot(20, "using");
+        log(200, "after the drag");
+        shot(2, "treated");
+        then(2, () -> Minecraft.getInstance().gui.setScreen(null));
+        finish();
+    }
+
+    /** Reads, or with a value sets, one of the Health tab's own fields. */
+    private static Object tab(String name, Object value) {
+        try {
+            var field = Class.forName("com.itmecasey.oi.neoforge.client.HealthTab").getDeclaredField(name);
+            field.setAccessible(true);
+            if (value != null) {
+                field.set(null, value);
+            }
+            return field.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static void plan() {
+        if ("hud".equals(MODE)) {
+            hud();
+            return;
+        }
         command(1, "time set noon");
         command(1, "gamerule spawn_mobs false");
         command(1, "tp @s 0.5 " + g + " 0.5 0 10");

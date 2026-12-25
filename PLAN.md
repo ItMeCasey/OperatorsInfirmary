@@ -57,7 +57,7 @@ Injuries, limb health, pain, energy, hydration, medicine, food and drink for sur
 - **Config:** limb health, injuries, energy and hydration can each be turned off; chances and drain rates are numbers.
 
 ## First iteration
-Everything above, the HUD picked in the HUD session (shaded body figure with limb health and status icons, energy and hydration), tooltips with names and values.
+Everything above, the HUD picked in the HUD session (a figure of blocks in the corner with energy, hydration and effect icons; a Health tab on the gear and inventory screens with all values and timers, and medicine dragged onto limbs), tooltips with names and values.
 
 ## Later
 - Before the first release: BEI (JEI, REI, EMI where they exist), ModJS then KubeJS, wiki.
@@ -74,7 +74,7 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 - Q: Which target? A: NeoForge 26.3 on Barely Core. (from the request)
 - Q: How do you get injuries without guns? A: Chance by damage.
 - Q: How do you treat an injury? A: Hold use, automatic.
-- Q: What is on screen? A: A HUD with a shaded Tarkov-like body figure showing limb injuries, fractures, bleeds and poison, designed in its own session.
+- Q: What is on screen? A: A HUD with a body figure of plain blocks showing limb injuries, fractures, bleeds and poison, plus a Health tab, designed in its own session.
 - Q: What is in the first version? A: Everything designed.
 - Q: Limb health or one health bar? A: Health per limb.
 - Q: What replaces the hearts? A: The limbs are the health.

@@ -2,6 +2,7 @@ package com.itmecasey.oi.neoforge;
 
 import com.itmecasey.oi.health.Health;
 import com.itmecasey.oi.health.ItemSpec;
+import com.itmecasey.oi.health.Part;
 import com.itmecasey.oi.script.ScriptEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -32,7 +33,7 @@ public final class OiItem extends Item {
         return name;
     }
 
-    private static boolean empty(ItemStack stack) {
+    static boolean empty(ItemStack stack) {
         return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
     }
 
@@ -79,10 +80,17 @@ public final class OiItem extends Item {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return stack;
         }
-        Medical.take(player, name);
+        finish(stack, player, null);
+        return stack;
+    }
+
+    /** What happens when the use time is over, held in the hand or put on a part in the Health tab. */
+    void finish(ItemStack stack, Player player, Part at) {
+        Level level = player.level();
+        Medical.take(player, name, at);
         level.playSound(null, player.blockPosition(), Specs.get(name).food() ? SoundEvents.PLAYER_BURP : SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, .6F, 1);
         if (player.hasInfiniteMaterials()) {
-            return stack;
+            return;
         }
         if (stack.isDamageableItem()) {
             stack.setDamageValue(stack.getDamageValue() + 1);
@@ -92,6 +100,5 @@ public final class OiItem extends Item {
         } else {
             stack.shrink(1);
         }
-        return stack;
     }
 }

@@ -283,6 +283,10 @@ public final class Medical {
     }
 
     static void take(Player player, String name) {
+        take(player, name, null);
+    }
+
+    static void take(Player player, String name, Part at) {
         ItemSpec spec = Specs.get(name);
         Health health = health(player);
         if (spec.food()) {
@@ -291,7 +295,7 @@ public final class Medical {
                 player.getFoodData().eat(new FoodProperties(nutrition, (float) spec.get("saturation"), true));
             }
         }
-        health.use(name, spec, player.getMaxHealth());
+        health.use(name, spec, player.getMaxHealth(), at);
         // without Armory there is no sway to steady, so steady arms are the game's own haste
         if (spec.get("arms_use") > 0 && !ArmoryLink.active()) {
             player.addEffect(new MobEffectInstance(MobEffects.HASTE, (int) spec.get("lasts")));

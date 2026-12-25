@@ -136,5 +136,36 @@ lang.update({
 })
 lang.update({"oi.chest." + chest.replace("/", "."): title for chest, title in TITLES.items()})
 lang.update({"oi.viewer.chests": "Found in Chests", "oi.viewer.info": "Medical Information"})
+# the HUD and the Health tab
+lang.update({
+    "oi.part.left_arm": "Left Arm",
+    "oi.part.right_arm": "Right Arm",
+    "oi.part.left_leg": "Left Leg",
+    "oi.part.right_leg": "Right Leg",
+    "oi.health": "Health",
+    "oi.status.light_bleed": "Light Bleeding",
+    "oi.status.heavy_bleed": "Heavy Bleeding",
+    "oi.status.fracture": "Fracture",
+    "oi.status.pain": "Pain",
+    "oi.status.painkiller": "Painkiller",
+    "oi.status.after": "%s After",
+    "oi.value.no_pain": "No pain", "oi.value.heals": "Heals %s", "oi.value.walk": "Walk %s",
+    "oi.value.sway": "Sway x%s",
+    "oi.value.use_time": "Use time x%s",
+    "oi.value.speed": "Speed x%s",
+    "oi.value.stamina_use": "Stamina use x%s",
+    "oi.value.stamina_back": "Stamina return x%s",
+    "oi.value.aim_sway": "Aim sway x%s",
+    "oi.value.arms_use": "Arm use x%s",
+    "oi.value.no_bleeding": "No bleeding",
+    "oi.value.no_poison": "No poison",
+    "oi.value.no_wither": "No wither",
+    "oi.value.energy": "Energy %s",
+    "oi.value.hydration": "Hydration %s",
+    "oi.value.health_max": "Max health %s",
+    "oi.value.heavy_bleed": "Hydration -6/min",
+    "oi.value.arm": "Sway x2, use time x1.5",
+    "oi.value.leg": "Walk 60%%, no sprint"
+})
 write("assets/oi/lang/en_us.json", lang)
 print(len(names), "items")

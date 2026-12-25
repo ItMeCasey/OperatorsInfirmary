@@ -25,8 +25,13 @@ public final class NeoForgeEntry {
         BarelyCoreEvents.reloadListener(Ids.id("item_stats"), new Specs());
         BarelyCorePayloads.playToClient(SpecsPayload.TYPE, SpecsPayload.CODEC, (payload, player) -> Specs.use(payload.files()));
         BarelyCoreEvents.datapackSync(player -> BarelyCorePayloads.sendToPlayer(player, Specs.payload()));
+        BarelyCorePayloads.playToServer(TreatPayload.TYPE, TreatPayload.CODEC, Treatment::start);
         BarelyCoreEvents.serverTick(Medical::tick);
-        BarelyCoreEvents.serverStopping(server -> Medical.clear());
+        BarelyCoreEvents.serverTick(Treatment::tick);
+        BarelyCoreEvents.serverStopping(server -> {
+            Medical.clear();
+            Treatment.clear();
+        });
         BarelyCoreEvents.playerRespawn((player, alive) -> Medical.respawn(player));
         // optional scripting: without ModJS or KubeJS neither does anything
         ModJsBridge.install(type -> {

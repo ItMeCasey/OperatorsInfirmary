@@ -167,6 +167,16 @@ public final class Health {
         return false;
     }
 
+    /** Medicine dragged onto a part: that part first. */
+    private double healPart(Part first, double amount, double max) {
+        if (first != null && !destroyed(first) && lost(first) > 1e-6) {
+            double take = Math.min(amount, lost(first) * max * first.share);
+            lose(first, -take / (max * first.share));
+            amount -= take;
+        }
+        return amount;
+    }
+
     // ---- injuries ----
 
     public int bleeding(Part part) {
@@ -235,6 +245,46 @@ public final class Health {
             }
         }
         return false;
+    }
+
+    private boolean stopBleeding(Part part, boolean light, boolean heavy) {
+        int kind = bleeding(part);
+        if (kind == LIGHT && light || kind == HEAVY && heavy) {
+            set("bleed." + part.key(), 0);
+            set("bleed_ticks." + part.key(), 0);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean fixFracture(Part part) {
+        boolean was = broken(part);
+        set("broken." + part.key(), 0);
+        return was;
+    }
+
+    /** Whether an item works wherever it is put, so that no part has to be chosen. */
+    public static boolean anywhere(ItemSpec item) {
+        return switch (item.kind()) {
+            case "bandage", "splint", "surgery" -> false;
+            case "painkiller" -> item.get("heal") <= 0;
+            default -> true;
+        };
+    }
+
+    /** Whether an item dragged onto this part has something to do there. */
+    public boolean treats(ItemSpec item, Part part) {
+        if (anywhere(item)) {
+            return true;
+        }
+        boolean hurt = lost(part) > 0 && !destroyed(part);
+        return switch (item.kind()) {
+            case "bandage" -> item.stops().contains("light_bleed") && bleeding(part) == LIGHT
+                    || item.stops().contains("heavy_bleed") && bleeding(part) == HEAVY || item.get("heal") > 0 && hurt;
+            case "splint" -> broken(part);
+            case "surgery" -> destroyed(part);
+            default -> hurt;
+        };
     }
 
     public boolean pain() {
@@ -326,12 +376,25 @@ public final class Health {
 
     /** One use of an item. {@code id} names it for its effects that last. */
     public void use(String id, ItemSpec item, double max) {
-        stopBleeding(item.stops().contains("light_bleed"), item.stops().contains("heavy_bleed"));
-        if (item.fixes() && fixFracture() && item.get("walk_ticks") > 0) {
+        use(id, item, max, null);
+    }
+
+    /** One use of an item on a chosen part; with none it treats the worst it can. */
+    public void use(String id, ItemSpec item, double max, Part at) {
+        boolean light = item.stops().contains("light_bleed");
+        boolean heavy = item.stops().contains("heavy_bleed");
+        if (at == null || !stopBleeding(at, light, heavy) && anywhere(item)) {
+            stopBleeding(light, heavy);
+        }
+        if (item.fixes() && (at == null ? fixFracture() : fixFracture(at)) && item.get("walk_ticks") > 0) {
             set("splinted", item.get("walk_ticks"));
         }
         if (item.kind().equals("surgery")) {
-            restore(max);
+            if (at == null) {
+                restore(max);
+            } else if (destroyed(at)) {
+                set("lost." + at.key(), 1 - 1 / (max * at.share));
+            }
         }
         energy(item.get("energy"));
         hydration(item.get("hydration"));
@@ -341,6 +404,7 @@ public final class Health {
             double ticks = Math.max(get("heal_ticks"), Math.max(1, item.get("heal_ticks")));
             set("heal_rate", total / ticks);
             set("heal_ticks", ticks);
+            set("heal_part", at == null || anywhere(item) ? 0 : at.ordinal() + 1);
         }
         if (item.get("painless") > 0) {
             set("painless", Math.max(get("painless"), item.get("painless")));
@@ -392,10 +456,12 @@ public final class Health {
             }
         }
         if (get("heal_ticks") > 0) {
-            heal(get("heal_rate"), max);
+            int chosen = (int) get("heal_part");
+            heal(healPart(chosen > 0 ? Part.values()[chosen - 1] : null, get("heal_rate"), max), max);
             add("heal_ticks", -1);
             if (get("heal_ticks") <= 0) {
                 set("heal_rate", 0);
+                set("heal_part", 0);
             }
         }
         for (String key : new String[] {"painless", "no_bleed", "splinted"}) {

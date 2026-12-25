@@ -108,4 +108,35 @@ class HealthTest {
         assertEquals(1.4 * 2 * .4, health.aim(id -> focus).sway(), 1e-9);
         assertEquals(.5, health.aim(id -> focus).arms(), 1e-9);
     }
+
+    @Test
+    void aBandagePutOnAPartTreatsThatPart() {
+        ItemSpec bandage = new ItemSpec("bandage", Map.of("heal", 2.0, "heal_ticks", 1.0), Set.of("light_bleed"), false, Set.of(), Set.of(), Map.of(), "");
+        Health health = new Health();
+        health.bleed(Part.HEAD, Health.LIGHT);
+        health.bleed(Part.LEFT_ARM, Health.LIGHT);
+        health.damage(Part.CHEST, 10, 20);
+        health.damage(Part.LEFT_ARM, 2, 20);
+        assertTrue(health.treats(bandage, Part.LEFT_ARM));
+        assertFalse(health.treats(bandage, Part.RIGHT_LEG));
+        health.use("bandage", bandage, 20, Part.LEFT_ARM);
+        assertEquals(0, health.bleeding(Part.LEFT_ARM));
+        assertEquals(Health.LIGHT, health.bleeding(Part.HEAD));
+        health.tick(name -> null, 20, false, false, 1);
+        assertEquals(0, health.lost(Part.LEFT_ARM), 1e-9);
+    }
+
+    @Test
+    void aSplintAndSurgeryNeedTheRightPart() {
+        ItemSpec splint = new ItemSpec("splint", Map.of(), Set.of(), true, Set.of(), Set.of(), Map.of(), "");
+        ItemSpec surgery = new ItemSpec("surgery", Map.of(), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        Health health = new Health();
+        health.fracture(Part.RIGHT_ARM);
+        health.damage(Part.LEFT_LEG, 13, 20);
+        assertTrue(health.treats(splint, Part.RIGHT_ARM));
+        assertFalse(health.treats(splint, Part.LEFT_LEG));
+        assertTrue(health.treats(surgery, Part.LEFT_LEG));
+        health.use("surgery_kit", surgery, 20, Part.LEFT_LEG);
+        assertFalse(health.destroyed(Part.LEFT_LEG));
+    }
 }
