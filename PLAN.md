@@ -101,4 +101,5 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 | ModJS | `OperatorsInfirmary` global, see `docs/scripting.md` | global seen working on a server; events and player methods not tried with a player |
 | KubeJS | datapack JSON and a helper script that loads the same object | helper unit tested only; no KubeJS build for 26.3 in our builds |
 | Operator's Armory | bullets hit their zone's limb, pens and injuries change stamina and sway, items have weights (reflection until `oa-api` is on our Maven) | needs Armory's unreleased calls; zones seen on a client with a Stray. enemies with hurt arms shoot wide |
+| Operator's Theater | in a Raid world vanilla chests hold none of the items and medicine cannot be crafted | built, not tried in game; viewers still show the recipes and chest pages there |
 | Jade, SMWTI | nothing to show: the mod adds no blocks or entities | - |

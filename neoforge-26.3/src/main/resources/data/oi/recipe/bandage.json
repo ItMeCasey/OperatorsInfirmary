@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "oi:medicine",
   "category": "misc",
   "ingredients": [
     "minecraft:paper",

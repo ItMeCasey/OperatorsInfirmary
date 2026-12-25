@@ -102,7 +102,9 @@ for name, stat in stats.items():
 write("oi_items.json", sorted(names, key=lambda n: (order.index(stats[n]["kind"]), n)))
 
 for name, (ingredients, count) in RECIPES.items():
-    write(f"data/oi/recipe/{name}.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients, "result": {"id": f"oi:{name}", "count": count}})
+    # medicine cannot be crafted in a Raid world; food and drink can
+    kind = "minecraft:crafting_shapeless" if stats[name]["kind"] in ("food", "drink") else "oi:medicine"
+    write(f"data/oi/recipe/{name}.json", {"type": kind, "category": "misc", "ingredients": ingredients, "result": {"id": f"oi:{name}", "count": count}})
 
 medical = [n for n in names if stats[n]["kind"] not in ("food", "drink")]
 food = [n for n in names if stats[n]["kind"] in ("food", "drink")]
@@ -113,7 +115,7 @@ def entry(n):
 
 
 def pool(items, rolls):
-    return {"rolls": {"type": "minecraft:uniform", "min": 0, "max": rolls}, "entries": [entry(n) for n in items]}
+    return {"condition": {"type": "oi:outside_raid"}, "rolls": {"type": "minecraft:uniform", "min": 0, "max": rolls}, "entries": [entry(n) for n in items]}
 
 
 for chest, what in CHESTS.items():

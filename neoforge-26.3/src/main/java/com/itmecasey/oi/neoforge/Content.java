@@ -37,6 +37,8 @@ public final class Content {
             }));
         }
         BarelyCoreRegistrations.registerAll(Registries.ITEM, entries);
+        BarelyCoreRegistrations.registerAll(Registries.RECIPE_SERIALIZER, List.of(new Entry<>(ModInfo.ID, "medicine", id -> MedicineRecipe.SERIALIZER)));
+        BarelyCoreRegistrations.registerAll(Registries.LOOT_CONDITION_TYPE, List.of(new Entry<>(ModInfo.ID, "outside_raid", id -> OutsideRaid.CODEC)));
         BarelyCoreTabs.register(ModInfo.ID, "main", Component.translatable("itemGroup.oi"), () -> ITEMS.get("splint_kit"), output -> ITEMS.values().forEach(output::accept));
     }
 }

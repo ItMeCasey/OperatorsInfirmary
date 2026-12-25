@@ -2,6 +2,9 @@
   "type": "minecraft:chest",
   "pools": [
     {
+      "condition": {
+        "type": "oi:outside_raid"
+      },
       "rolls": {
         "type": "minecraft:uniform",
         "min": 0,

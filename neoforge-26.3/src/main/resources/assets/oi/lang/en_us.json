@@ -108,6 +108,8 @@
   "oi.status.painkiller": "Painkiller",
   "oi.status.after": "%s After",
   "oi.value.no_pain": "No pain",
+  "oi.value.heals": "Heals %s",
+  "oi.value.walk": "Walk %s",
   "oi.value.sway": "Sway x%s",
   "oi.value.use_time": "Use time x%s",
   "oi.value.speed": "Speed x%s",
@@ -123,7 +125,5 @@
   "oi.value.health_max": "Max health %s",
   "oi.value.heavy_bleed": "Hydration -6/min",
   "oi.value.arm": "Sway x2, use time x1.5",
-  "oi.value.leg": "Walk 60%%, no sprint",
-  "oi.value.heals": "Heals %s",
-  "oi.value.walk": "Walk %s"
+  "oi.value.leg": "Walk 60%%, no sprint"
 }
