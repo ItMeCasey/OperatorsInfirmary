@@ -1,0 +1,10 @@
+{
+  "stage": "created",
+  "id": "oi",
+  "name": "Operator's Infirmary",
+  "repo": "ItMeCasey/OperatorsInfirmary",
+  "private": false,
+  "approved": "Approve, create and push",
+  "module": "neoforge-26.3",
+  "core": true
+}
