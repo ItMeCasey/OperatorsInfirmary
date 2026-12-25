@@ -29,6 +29,8 @@ public final class OiClient {
                 throw new IllegalStateException("OI_TOUR is set but the tour is not in this build (run with -PdevTools)", e);
             }
         }
+        // under the health display
+        PainView.install();
         BarelyCoreClient.hudLayer(Ids.id("health"), (canvas, partial) -> Hud.draw(canvas));
         HealthTab.install();
         // sprinting is the client's to decide, so bad legs stop it here as well as on the server

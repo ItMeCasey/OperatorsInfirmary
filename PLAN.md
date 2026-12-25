@@ -105,4 +105,5 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 | Operator's Armory screen | Health is a tab there: pick medicine from the list, then click a part; without Armory's tabs it stays the drawer | built, not tried in game; dragging needs a release call in `GearTabs` |
 | Operator's Theater skills and stats | Surgery shortens treatment, Pharmacy strengthens what medicine heals and how long it works; medicine used and injuries treated are counted | built, not tried in game |
 | Settings screen | rules in `oi-common.toml` (synced), display in `oi-client.toml` | built, not tried in game |
+| Pain sounds and screen effects | grunts, groans, wincing, breathing (heard by those near), heartbeat, color drain, dark edges, head and pain blur, shake | built, not heard or seen in game; sounds are borrowed from the game |
 | Jade, SMWTI | nothing to show: the mod adds no blocks or entities | - |

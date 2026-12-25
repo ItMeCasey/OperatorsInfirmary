@@ -14,7 +14,16 @@ public final class OiConfig {
     public static Supplier<Double> chance = () -> 1.0;
     public static Supplier<Double> drain = () -> 1.0;
     public static Supplier<Boolean> mobs = () -> true;
+    public static Supplier<Boolean> painSounds = () -> true;
+    public static Supplier<Double> painSoundVolume = () -> 1.0;
     // the player's own screen
+    public static Supplier<Double> heartbeatVolume = () -> 1.0;
+    public static Supplier<Double> colorDrain = () -> 1.0;
+    public static Supplier<Double> darkEdges = () -> 1.0;
+    public static Supplier<Double> headBlur = () -> 1.0;
+    public static Supplier<Double> painBlur = () -> 1.0;
+    public static Supplier<Double> painShake = () -> 1.0;
+    public static Supplier<Double> lowHealthAt = () -> 0.5;
     public static Supplier<Boolean> hudShow = () -> true;
     public static Supplier<Boolean> hudFigure = () -> true;
     public static Supplier<Boolean> energyAndHydrationNumbers = () -> true;
@@ -122,6 +131,10 @@ public final class OiConfig {
         Tuning.hurtEnemySway = number(b, "hurtEnemySway", 2.0, 1.0, 10.0, "Aim sway of an enemy with a hurt arm.");
         Tuning.hurtEnemyShake = number(b, "hurtEnemyShake", 0.3, 0.0, 1.0, "Aim shake of an enemy with a hurt arm.");
         b.pop();
+        b.push("sounds");
+        painSounds = b.comment("Hurt players are heard: grunts, groans, wincing and ragged breathing.").define("painSounds", true);
+        painSoundVolume = b.comment("Loudness of those.").define("painSoundVolume", 1.0, 0.0, 2.0);
+        b.pop();
         b.register();
         BarelyCoreConfigs.Builder c = BarelyCoreConfigs.builder(ModInfo.ID, BarelyCoreConfigs.Side.CLIENT, "oi-client.toml");
         c.push("hud");
@@ -140,6 +153,15 @@ public final class OiConfig {
         healthTabOnInventory = c.comment("Health tab on the inventory.").define("healthTabOnInventory", true);
         healthTabOnArmory = c.comment("Health tab on Armory's screen.").define("healthTabOnArmory", true);
         itemDetailsInTooltips = c.comment("Show what an item does in its tooltip.").define("itemDetailsInTooltips", true);
+        c.pop();
+        c.push("pain");
+        heartbeatVolume = c.comment("Your own heartbeat when low or bleeding heavily; 0 turns it off.").define("heartbeatVolume", 1.0, 0.0, 2.0);
+        colorDrain = c.comment("Color draining at low health; 0 turns it off.").define("colorDrain", 1.0, 0.0, 2.0);
+        darkEdges = c.comment("Pulsing dark edges at low health; 0 turns them off.").define("darkEdges", 1.0, 0.0, 2.0);
+        headBlur = c.comment("Blur after a hit to the head; 0 turns it off.").define("headBlur", 1.0, 0.0, 2.0);
+        painBlur = c.comment("Slight blur while in pain; 0 turns it off.").define("painBlur", 1.0, 0.0, 3.0);
+        painShake = c.comment("Shaking while in pain; 0 turns it off.").define("painShake", 1.0, 0.0, 3.0);
+        lowHealthAt = c.comment("Head or chest health below which you count as low.").define("lowHealthAt", 0.5, 0.05, 1.0);
         c.pop();
         c.register();
     }

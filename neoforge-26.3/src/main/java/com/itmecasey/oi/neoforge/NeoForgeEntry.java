@@ -16,6 +16,7 @@ import net.neoforged.fml.common.Mod;
 public final class NeoForgeEntry {
     public NeoForgeEntry() {
         OiConfig.register();
+        PainSounds.register();
         Content.register();
         Medical.register();
         for (var chest : Specs.read("/oi_chests.json").getAsJsonArray()) {

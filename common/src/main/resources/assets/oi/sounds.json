@@ -1,0 +1,68 @@
+{
+  "hurt_grunt": {
+    "subtitle": "subtitles.oi.hurt_grunt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "hurt_gasp": {
+    "subtitle": "subtitles.oi.hurt_gasp",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_drown",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "broken_groan": {
+    "subtitle": "subtitles.oi.broken_groan",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.7
+      }
+    ]
+  },
+  "limp": {
+    "subtitle": "subtitles.oi.limp",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_sweet_berry_bush",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "subtitles.oi.heartbeat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "breath_ragged": {
+    "subtitle": "subtitles.oi.breath_ragged",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.breath",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  }
+}

@@ -185,6 +185,9 @@ public final class Medical {
             Injuries.roll(health, cause, part, real, OiConfig.chance.get(), random);
         }
         announce(entity, health, before);
+        if (entity instanceof ServerPlayer player) {
+            PainSounds.hit(player, real);
+        }
         if (limbs) {
             // the game's health follows the head and chest
             float loss = health.dead() ? entity.getHealth() + 1000 : (float) Math.max(0, entity.getHealth() - health.vital() * max);
@@ -395,6 +398,9 @@ public final class Medical {
             entity.setHealth((float) (health.vital() * max));
         }
         condition(entity, health);
+        if (entity instanceof ServerPlayer server) {
+            PainSounds.tick(server, health);
+        }
         if (entity instanceof ServerPlayer server && entity.tickCount % 20 == 0) {
             health.treatmentSkill(skill(server, TheaterLink.SURGERY));
         }

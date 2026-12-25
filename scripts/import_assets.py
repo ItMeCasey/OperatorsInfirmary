@@ -129,6 +129,12 @@ write("data/oi/tags/entity_type/has_limbs.json", {"values": [{"id": f"ot:{n}", "
 lang = {k: v for k, v in json.loads((SOURCE / "assets/oi/lang/en_us.json").read_text()).items()}
 lang.update({
     "itemGroup.oi": "Operator's Infirmary",
+    "subtitles.oi.hurt_grunt": "Grunt of pain",
+    "subtitles.oi.hurt_gasp": "Gasp of pain",
+    "subtitles.oi.broken_groan": "Groan",
+    "subtitles.oi.limp": "Wince",
+    "subtitles.oi.heartbeat": "Heart beats",
+    "subtitles.oi.breath_ragged": "Ragged breathing",
     "oi.tooltip.stops_light": "Stops light bleeding", "oi.tooltip.stops_heavy": "Stops heavy bleeding", "oi.tooltip.fixes": "Fixes a fracture",
     "oi.tooltip.restores": "Restores a destroyed limb",
     "oi.tooltip.speed": "Speed x%s for %s", "oi.tooltip.haste": "Haste for %s", "oi.tooltip.no_bleeding": "No new bleeding for %s", "oi.tooltip.clears": "Clears %s", "oi.tooltip.heals": "Heals %s hearts", "oi.tooltip.painless": "No pain for %s",
