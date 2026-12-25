@@ -2,6 +2,7 @@ package com.itmecasey.oi.neoforge;
 
 import com.itmecasey.oi.health.Health;
 import com.itmecasey.oi.health.ItemSpec;
+import com.itmecasey.oi.script.ScriptEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,6 +50,9 @@ public final class OiItem extends Item {
             }
         }
         if (empty(stack) || !Medical.health(player).helps(spec)) {
+            return InteractionResult.FAIL;
+        }
+        if (!level.isClientSide() && !ScriptEvents.fire("itemUse", "player", player.getGameProfile().name(), "item", "oi:" + name)) {
             return InteractionResult.FAIL;
         }
         player.startUsingItem(hand);

@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-25
-Summary: Limb health, injuries, items, energy and hydration are built and pass tests; the HUD design is being picked and nothing has been seen in game.
+Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the HUD design is being picked and nothing has been seen in game.
 Spend: none
 
 ## Foundation
@@ -28,6 +28,8 @@ Spend: none
 
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
-- [ ] Recipe viewer and in-world info integrations (w:3)
-- [ ] ModJS global and KubeJS support (w:3)
+- [~] BEI, JEI and REI categories and information pages (built, not seen in game) (w:3)
+- [~] ModJS global (loads on a server; events not tried with a player) (w:2)
+- [~] KubeJS helper script and datapack JSON (not run with KubeJS) (w:1)
+- [ ] Wiki Compatibility and Scripting pages (w:1)
 - [ ] First beta on CurseForge (w:1)

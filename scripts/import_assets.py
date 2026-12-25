@@ -118,6 +118,7 @@ for chest, what in CHESTS.items():
     pools = ([pool(medical, 2)] if what in ("medical", "both") else []) + ([pool(food, 3)] if what in ("food", "both") else [])
     write(f"data/oi/loot_table/extra/{chest}.json", {"type": "minecraft:chest", "pools": pools})
 write("oi_chests.json", sorted(CHESTS))
+TITLES = {chest: chest.split("/")[-1].replace("_", " ").title().replace("Chest", "").strip() for chest in CHESTS}
 
 write("data/oi/tags/entity_type/has_limbs.json", {"values": [{"id": f"ot:{n}", "required": False} for n in ("stray", "warden", "crow", "black_guard", "foreman", "foreman_guard")]})
 
@@ -125,10 +126,13 @@ lang = {k: v for k, v in json.loads((SOURCE / "assets/oi/lang/en_us.json").read_
 lang.update({
     "itemGroup.oi": "Operator's Infirmary",
     "oi.tooltip.stops_light": "Stops light bleeding", "oi.tooltip.stops_heavy": "Stops heavy bleeding", "oi.tooltip.fixes": "Fixes a fracture",
-    "oi.tooltip.restores": "Restores a destroyed limb", "oi.tooltip.heals": "Heals %s", "oi.tooltip.painless": "No pain for %s",
+    "oi.tooltip.restores": "Restores a destroyed limb",
+    "oi.tooltip.speed": "Speed x%s for %s", "oi.tooltip.haste": "Haste for %s", "oi.tooltip.no_bleeding": "No new bleeding for %s", "oi.tooltip.clears": "Clears %s", "oi.tooltip.heals": "Heals %s", "oi.tooltip.painless": "No pain for %s",
     "oi.tooltip.energy": "Energy %s", "oi.tooltip.hydration": "Hydration %s", "oi.tooltip.uses": "Uses %s",
     "oi.part.head": "Head", "oi.part.chest": "Chest", "oi.part.stomach": "Stomach", "oi.part.left_arm": "Left arm", "oi.part.right_arm": "Right arm",
     "oi.part.left_leg": "Left leg", "oi.part.right_leg": "Right leg", "oi.hud.energy": "Energy", "oi.hud.hydration": "Hydration",
 })
+lang.update({"oi.chest." + chest.replace("/", "."): title for chest, title in TITLES.items()})
+lang.update({"oi.viewer.chests": "Found in Chests", "oi.viewer.info": "Medical Information"})
 write("assets/oi/lang/en_us.json", lang)
 print(len(names), "items")

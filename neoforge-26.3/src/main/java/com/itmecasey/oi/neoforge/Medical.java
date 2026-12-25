@@ -1,16 +1,19 @@
 package com.itmecasey.oi.neoforge;
 
+import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
 import com.itmecasey.oi.health.Health;
 import com.itmecasey.oi.health.Injuries;
 import com.itmecasey.oi.health.ItemSpec;
 import com.itmecasey.oi.health.Part;
+import com.itmecasey.oi.script.ScriptEvents;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -122,6 +125,7 @@ public final class Medical {
             return;
         }
         Health health = health(entity);
+        Map<String, Double> before = health.save();
         double max = entity.getMaxHealth();
         boolean limbs = OiConfig.limbs.get();
         Part part = null;
@@ -159,12 +163,54 @@ public final class Medical {
         if (cause != null && OiConfig.injuries.get()) {
             Injuries.roll(health, cause, part, real, OiConfig.chance.get(), random);
         }
+        announce(entity, health, before);
         if (limbs) {
             // the game's health follows the head and chest
             float loss = health.dead() ? entity.getHealth() + 1000 : (float) Math.max(0, entity.getHealth() - health.vital() * max);
             event.setNewDamage(absorbed + loss);
         }
         send(entity);
+    }
+
+    /** Tells scripts what a hit did; a listener that cancels takes it back. */
+    private static void announce(LivingEntity entity, Health health, Map<String, Double> before) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        String name = player.getGameProfile().name();
+        for (Part part : Part.values()) {
+            for (String key : new String[] {"bleed.", "broken."}) {
+                String full = key + part.key();
+                double old = before.getOrDefault(full, 0.0);
+                if (health.get(full) > old) {
+                    String injury = key.equals("broken.") ? "fracture" : health.get(full) == Health.HEAVY ? "heavy_bleeding" : "light_bleeding";
+                    if (!ScriptEvents.fire("injured", "player", name, "part", part.key(), "injury", injury)) {
+                        health.set(full, old);
+                    }
+                }
+            }
+            String lost = "lost." + part.key();
+            if (health.destroyed(part) && before.getOrDefault(lost, 0.0) < 1 && !ScriptEvents.fire("partDestroyed", "player", name, "part", part.key())) {
+                health.set(lost, 1 - 1 / (player.getMaxHealth() * part.share));
+            }
+        }
+    }
+
+    /** A change from a script or a command. */
+    public static void change(ServerPlayer player, BiConsumer<Health, Double> what) {
+        Health health = health(player);
+        what.accept(health, (double) player.getMaxHealth());
+        if (limbs(player)) {
+            player.setHealth((float) Math.max(1, health.vital() * player.getMaxHealth()));
+        }
+        send(player);
+    }
+
+    public static void reset(ServerPlayer player) {
+        Health health = health(player);
+        health.save().keySet().forEach(key -> health.set(key, 0));
+        player.setHealth(player.getMaxHealth());
+        send(player);
     }
 
     private static void healed(LivingHealEvent event) {
@@ -190,11 +236,16 @@ public final class Medical {
             }
         }
         health.use(name, spec, player.getMaxHealth());
+        // without Armory there is no sway to steady, so steady arms are the game's own haste
+        if (spec.get("arms_use") > 0 && !BarelyCoreMods.isLoaded("oa")) {
+            player.addEffect(new MobEffectInstance(MobEffects.HASTE, (int) spec.get("lasts")));
+        }
         spec.clears().forEach(id -> effect(id).ifPresent(player::removeEffect));
         if (limbs(player)) {
             player.setHealth((float) Math.max(1, health.vital() * player.getMaxHealth()));
         }
         send(player);
+        ScriptEvents.fire("itemUsed", "player", player.getGameProfile().name(), "item", "oi:" + name);
     }
 
     private static java.util.Optional<net.minecraft.core.Holder.Reference<MobEffect>> effect(String id) {

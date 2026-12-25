@@ -1,8 +1,13 @@
 package com.itmecasey.oi.neoforge;
 
+import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
 import com.itmecasey.oi.ModInfo;
+import com.itmecasey.oi.neoforge.script.OiApi;
+import com.itmecasey.oi.script.KubeJsBridge;
+import com.itmecasey.oi.script.ModJsBridge;
+import com.itmecasey.oi.script.ScriptEvents;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.common.Mod;
 
@@ -20,6 +25,14 @@ public final class NeoForgeEntry {
         BarelyCoreEvents.serverTick(Medical::tick);
         BarelyCoreEvents.serverStopping(server -> Medical.clear());
         BarelyCoreEvents.playerRespawn((player, alive) -> Medical.respawn(player));
+        // optional scripting: without ModJS or KubeJS neither does anything
+        ModJsBridge.install(type -> {
+            ScriptEvents.clear(type);
+            return new OiApi(type);
+        });
+        KubeJsBridge.install(BarelyCoreMods.gameDir());
+        BarelyCoreEvents.serverStarted(OiApi::server);
+        BarelyCoreEvents.serverStopping(server -> OiApi.server(null));
         BarelyCoreEvents.commands((dispatcher, context) -> OiCommands.register(dispatcher));
         if (System.getenv("MOD_SELFTEST") != null) {
             try {

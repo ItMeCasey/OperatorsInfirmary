@@ -68,6 +68,27 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// Optional mods: compiled against, and loaded by those mods when they are installed.
+repositories {
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+
+dependencies {
+    compileOnly "com.itmecasey:bei-api:${minecraft_version}-neoforge-${bei_api_version}"
+    compileOnly "curse.maven:jei-238222:${jei_file}"
+    compileOnly "curse.maven:roughly-enough-items-310111:${rei_file}"
+    compileOnly "curse.maven:architectury-api-419699:${architectury_file}"
+    compileOnly "me.shedaniel.cloth:basic-math:${cloth_math_version}"
+    // dev runs only: -PdevJars=<paths of built mods, with ; between them>
+    if (project.hasProperty('devJars')) localRuntime files(project.property('devJars').split(';'))
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

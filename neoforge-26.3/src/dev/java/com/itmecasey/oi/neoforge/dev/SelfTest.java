@@ -7,6 +7,7 @@ import com.itmecasey.oi.neoforge.Content;
 import com.itmecasey.oi.neoforge.Ids;
 import com.itmecasey.oi.neoforge.Medical;
 import com.itmecasey.oi.neoforge.Specs;
+import com.itmecasey.oi.neoforge.compat.ViewerPages;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -41,6 +42,11 @@ public final class SelfTest {
                     .byKey(ResourceKey.create(Registries.RECIPE, Ids.id(name))).isPresent()));
             check("every chest table loads", Specs.read("/oi_chests.json").getAsJsonArray().asList().stream().allMatch(chest -> server.reloadableRegistries()
                     .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Ids.id("extra/" + chest.getAsString()))) != net.minecraft.world.level.storage.loot.LootTable.EMPTY));
+            check("every chest has a viewer page", !ViewerPages.chests().isEmpty()
+                    && ViewerPages.chests().stream().allMatch(c -> !c.items().isEmpty()));
+            check("every item has information lines", ViewerPages.names().stream().allMatch(n -> !ViewerPages.lines(n).isEmpty()));
+            var api = new com.itmecasey.oi.neoforge.script.OiApi("SERVER");
+            check("the script API reads items", api.items().size() == 58 && api.item("oi:bandage") != null && api.body("nobody") == null);
             var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(server.overworld(), EntitySpawnReason.COMMAND);
             check("a zombie has no body parts", !Medical.counts(zombie));
             Health health = Medical.health(zombie);

@@ -4,14 +4,13 @@ import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.oi.ModInfo;
 import com.itmecasey.oi.health.Health;
-import com.itmecasey.oi.health.ItemSpec;
 import com.itmecasey.oi.health.Part;
 import com.itmecasey.oi.neoforge.Ids;
+import com.itmecasey.oi.neoforge.compat.ViewerPages;
 import com.itmecasey.oi.neoforge.Medical;
 import com.itmecasey.oi.neoforge.OiConfig;
 import com.itmecasey.oi.neoforge.OiItem;
 import com.itmecasey.oi.neoforge.Specs;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -28,7 +27,7 @@ public final class OiClient {
         BarelyCoreClient.hudLayer(Ids.id("health"), (canvas, partial) -> draw(canvas));
         BarelyCoreClient.itemTooltip((stack, context, flag, lines) -> {
             if (stack.getItem() instanceof OiItem item) {
-                tooltip(Specs.get(item.key()), lines);
+                lines.addAll(ViewerPages.lines(item.key()));
             }
         });
         // core-bypass: Core cannot hide the game's hearts
@@ -38,41 +37,6 @@ public final class OiClient {
                 event.setCanceled(true);
             }
         });
-    }
-
-    private static void tooltip(ItemSpec spec, List<Component> lines) {
-        if (spec.stops().contains("light_bleed")) {
-            lines.add(Component.translatable("oi.tooltip.stops_light"));
-        }
-        if (spec.stops().contains("heavy_bleed")) {
-            lines.add(Component.translatable("oi.tooltip.stops_heavy"));
-        }
-        if (spec.fixes()) {
-            lines.add(Component.translatable("oi.tooltip.fixes"));
-        }
-        if (spec.kind().equals("surgery")) {
-            lines.add(Component.translatable("oi.tooltip.restores"));
-        }
-        if (spec.get("heal") > 0) {
-            lines.add(Component.translatable("oi.tooltip.heals", number(spec.get("heal"))));
-        }
-        if (spec.get("painless") > 0) {
-            lines.add(Component.translatable("oi.tooltip.painless", time(spec.get("painless"))));
-        }
-        for (String key : new String[] {"energy", "hydration"}) {
-            if (spec.get(key) != 0) {
-                lines.add(Component.translatable("oi.tooltip." + key, (spec.get(key) > 0 ? "+" : "") + number(spec.get(key))));
-            }
-        }
-    }
-
-    private static String number(double value) {
-        return value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
-    }
-
-    private static String time(double ticks) {
-        int seconds = (int) (ticks / 20);
-        return seconds % 60 == 0 && seconds > 0 ? seconds / 60 + " min" : seconds + " s";
     }
 
     // ---- the HUD until the picked design is in ----
