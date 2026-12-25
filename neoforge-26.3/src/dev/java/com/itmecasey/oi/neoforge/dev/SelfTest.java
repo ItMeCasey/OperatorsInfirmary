@@ -47,6 +47,15 @@ public final class SelfTest {
             check("every item has information lines", ViewerPages.names().stream().allMatch(n -> !ViewerPages.lines(n).isEmpty()));
             var api = new com.itmecasey.oi.neoforge.script.OiApi("SERVER");
             check("the script API reads items", api.items().size() == 58 && api.item("oi:bandage") != null && api.body("nobody") == null);
+            if (net.neoforged.fml.ModList.get().isLoaded("oa")) {
+                Class<?> armory = Class.forName("com.itmecasey.oa.api.Armory");
+                double weight = (double) armory.getMethod("weight", net.minecraft.world.item.ItemStack.class)
+                        .invoke(null, new net.minecraft.world.item.ItemStack(Content.ITEMS.get("splint_kit")));
+                check("Armory weighs a splint kit at 1.1 kg, got " + weight, Math.abs(weight - 1.1) < 1e-6);
+                var linked = Class.forName("com.itmecasey.oi.neoforge.ArmoryLink").getDeclaredMethod("active");
+                linked.setAccessible(true);
+                check("Armory's calls are connected", (boolean) linked.invoke(null));
+            }
             var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(server.overworld(), EntitySpawnReason.COMMAND);
             check("a zombie has no body parts", !Medical.counts(zombie));
             Health health = Medical.health(zombie);

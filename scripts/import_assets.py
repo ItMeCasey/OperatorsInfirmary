@@ -97,6 +97,8 @@ shutil.copytree(SOURCE / "data/oi/item_stats", RES / "data/oi/item_stats")
 shutil.copy(SOURCE / "data/oi/other_food.json", RES / "data/oi/other_food.json")
 stats = {n: json.loads((RES / f"data/oi/item_stats/{n}.json").read_text()) for n in names}
 order = ["bandage", "painkiller", "surgery", "splint", "pen", "food", "drink"]
+for name, stat in stats.items():
+    write(f"data/oi/item_weight/{name}.json", {"weight": stat["weight"]})
 write("oi_items.json", sorted(names, key=lambda n: (order.index(stats[n]["kind"]), n)))
 
 for name, (ingredients, count) in RECIPES.items():

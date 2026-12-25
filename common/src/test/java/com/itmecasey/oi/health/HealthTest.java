@@ -97,4 +97,15 @@ class HealthTest {
         health.heal(100, 20);
         assertFalse(health.healable());
     }
+
+    @Test
+    void painAndPensChangeAim() {
+        ItemSpec focus = new ItemSpec("pen", Map.of("lasts", 100.0, "aim_sway", .4, "arms_use", .5), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        Health health = new Health();
+        assertTrue(health.aim(id -> focus).none());
+        health.fracture(Part.LEFT_ARM);
+        health.use("focus", focus, 20);
+        assertEquals(1.4 * 2 * .4, health.aim(id -> focus).sway(), 1e-9);
+        assertEquals(.5, health.aim(id -> focus).arms(), 1e-9);
+    }
 }

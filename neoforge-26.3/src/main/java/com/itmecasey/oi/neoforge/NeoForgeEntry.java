@@ -35,9 +35,11 @@ public final class NeoForgeEntry {
         });
         KubeJsBridge.install(BarelyCoreMods.gameDir());
         BarelyCoreEvents.serverStarted(OiApi::server);
+        BarelyCoreEvents.serverStarted(server -> Medical.connect());
         BarelyCoreEvents.serverStopping(server -> OiApi.server(null));
         BarelyCoreEvents.commands((dispatcher, context) -> OiCommands.register(dispatcher));
-        if (System.getenv("MOD_SELFTEST") != null) {
+        // OI_SELFTEST runs ours alone beside other mods of ours, whose release jars stop on MOD_SELFTEST
+        if (System.getenv("MOD_SELFTEST") != null || System.getenv("OI_SELFTEST") != null) {
             try {
                 Class.forName("com.itmecasey.oi.neoforge.dev.SelfTest").getMethod("install").invoke(null);
             } catch (ReflectiveOperationException e) {

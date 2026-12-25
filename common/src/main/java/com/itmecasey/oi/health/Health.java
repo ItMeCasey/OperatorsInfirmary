@@ -257,6 +257,36 @@ public final class Health {
         return (armsBad() ? 1.5 : 1) * (pain() ? 1.25 : 1);
     }
 
+    /** What a body does to stamina and aim, as factors: cost to the legs, cost to the arms, how fast strength returns, sway. */
+    public record Aim(double legs, double arms, double back, double sway) {
+        public boolean none() {
+            return legs == 1 && arms == 1 && back == 1 && sway == 1;
+        }
+    }
+
+    public Aim aim(Function<String, ItemSpec> items) {
+        double legs = 1;
+        double arms = 1;
+        double back = 1;
+        double sway = (pain() ? 1.4 : 1) * (armsBad() ? 2 : 1);
+        for (String key : values.keySet()) {
+            boolean on = key.startsWith("on.");
+            if (!on && !key.startsWith("after.")) {
+                continue;
+            }
+            ItemSpec item = items.apply(key.substring(on ? 3 : 6));
+            if (item == null) {
+                continue;
+            }
+            Map<String, Double> numbers = on ? item.numbers() : item.after();
+            legs *= numbers.getOrDefault("stamina_use", 1.0);
+            arms *= numbers.getOrDefault("stamina_use", 1.0) * numbers.getOrDefault("arms_use", 1.0);
+            back *= numbers.getOrDefault("stamina_back", 1.0);
+            sway *= numbers.getOrDefault("aim_sway", 1.0);
+        }
+        return new Aim(legs, arms, back, sway);
+    }
+
     // ---- needs, kept as what is missing so that a fresh body is all zeros ----
 
     public double energy() {

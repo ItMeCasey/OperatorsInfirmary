@@ -16,7 +16,7 @@ Spend: none
 - [ ] Casey has played it and approved it (w:1)
 
 ## Later
-- [ ] Armory: bullet hit zones, stamina and sway, item weights (w:3)
+- [~] Armory: bullet hit zones, stamina and sway, item weights (built; waits for Armory's release of the calls) (w:3)
 - [ ] Theater raid events, Exchange stock, Safehouse jobs (w:3)
 - [ ] Treating other players, setting items down in the world (w:2)
 

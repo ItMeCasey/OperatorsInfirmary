@@ -232,7 +232,9 @@ public final class Tour {
         command(1, "tp @s 0.5 " + g + " 0.5 0 5");
         if (net.neoforged.fml.ModList.get().isLoaded("ot")) {
             command(10, "effect give @s minecraft:resistance 60 1 true");
-            command(1, "summon ot:stray 0.5 " + g + " 12");
+            command(1, "summon ot:stray 0.5 " + g + " 8");
+            log(100, "stray fire, early");
+            log(200, "stray fire, later");
             log(200, "after a stray's fire");
             shot(1, "stray");
             command(1, "damage @e[type=ot:stray,limit=1] 5 minecraft:player_attack by @s");

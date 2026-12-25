@@ -100,4 +100,5 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 | EMI | no build for NeoForge 26.3 | - |
 | ModJS | `OperatorsInfirmary` global, see `docs/scripting.md` | global seen working on a server; events and player methods not tried with a player |
 | KubeJS | datapack JSON and a helper script that loads the same object | helper unit tested only; no KubeJS build for 26.3 in our builds |
+| Operator's Armory | bullets hit their zone's limb, pens and injuries change stamina and sway, items have weights (reflection until `oa-api` is on our Maven) | needs Armory's unreleased calls; zones seen on a client with a Stray. A bullet that kills does not show Armory's kill marker or script event |
 | Jade, SMWTI | nothing to show: the mod adds no blocks or entities | - |
