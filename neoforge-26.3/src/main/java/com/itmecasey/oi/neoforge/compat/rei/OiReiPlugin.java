@@ -55,8 +55,11 @@ public class OiReiPlugin implements REIClientPlugin {
                 }),
                 false);
 
+        final Component title;
+
         ChestDisplay(ViewerPages.Chest chest) {
             super(List.of(EntryIngredients.of(ViewerPages.chestIcon())), chest.items().stream().map(EntryIngredients::of).toList(), Optional.of(chest.id()));
+            title = chest.title();
         }
 
         @Override
@@ -88,7 +91,7 @@ public class OiReiPlugin implements REIClientPlugin {
 
         @Override
         public int getDisplayHeight() {
-            return ViewerPages.ROWS * 18 + 8;
+            return ViewerPages.ROWS * 18 + 20;
         }
 
         @Override
@@ -100,8 +103,9 @@ public class OiReiPlugin implements REIClientPlugin {
         public List<Widget> setupDisplay(ChestDisplay display, Rectangle bounds) {
             List<Widget> widgets = new ArrayList<>();
             widgets.add(Widgets.createRecipeBase(bounds));
+            widgets.add(Widgets.createLabel(new Point(bounds.x + 5, bounds.y + 5), display.title).leftAligned());
             for (int i = 0; i < display.getOutputEntries().size(); i++) {
-                widgets.add(Widgets.createSlot(new Point(bounds.x + 5 + i % ViewerPages.COLUMNS * 18, bounds.y + 5 + i / ViewerPages.COLUMNS * 18))
+                widgets.add(Widgets.createSlot(new Point(bounds.x + 5 + i % ViewerPages.COLUMNS * 18, bounds.y + 17 + i / ViewerPages.COLUMNS * 18))
                         .entries(display.getOutputEntries().get(i)).markOutput());
             }
             return widgets;

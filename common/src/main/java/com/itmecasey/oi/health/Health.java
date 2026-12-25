@@ -109,6 +109,25 @@ public final class Health {
         }
     }
 
+    /** A death that was prevented: head and chest work again, with one health. */
+    public void revive(double max) {
+        for (Part part : Part.values()) {
+            if (part.vital() && destroyed(part)) {
+                set("lost." + part.key(), 1 - 1 / (max * part.share));
+            }
+        }
+    }
+
+    /** Whether medicine has anything to fill: a destroyed part takes surgery. */
+    public boolean healable() {
+        for (Part part : Part.values()) {
+            if (!destroyed(part) && lost(part) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Fills the worst part first. A destroyed part takes nothing. Returns what was not needed. */
     public double heal(double amount, double max) {
         while (amount > 1e-6) {
@@ -259,7 +278,7 @@ public final class Health {
     // ---- items ----
 
     /** Whether the item would do anything now. Food and drink always can be taken. */
-    public boolean helps(ItemSpec item) {
+    public boolean helps(ItemSpec item, boolean healable) {
         if (item.food()) {
             return true;
         }
@@ -267,10 +286,10 @@ public final class Health {
             return true;
         }
         return switch (item.kind()) {
-            case "bandage" -> item.get("heal") > 0 && !unhurt();
+            case "bandage" -> item.get("heal") > 0 && healable;
             case "splint" -> anyBroken();
             case "surgery" -> anyDestroyed();
-            case "painkiller" -> pain() || item.get("heal") > 0 && !unhurt();
+            case "painkiller" -> pain() || item.get("heal") > 0 && healable;
             default -> true;
         };
     }
@@ -287,8 +306,11 @@ public final class Health {
         energy(item.get("energy"));
         hydration(item.get("hydration"));
         if (item.get("heal") > 0) {
-            set("heal_rate", item.get("heal") / Math.max(1, item.get("heal_ticks")));
-            set("heal_ticks", Math.max(1, item.get("heal_ticks")));
+            // what an earlier item still had to give is kept
+            double total = get("heal_rate") * get("heal_ticks") + item.get("heal");
+            double ticks = Math.max(get("heal_ticks"), Math.max(1, item.get("heal_ticks")));
+            set("heal_rate", total / ticks);
+            set("heal_ticks", ticks);
         }
         if (item.get("painless") > 0) {
             set("painless", Math.max(get("painless"), item.get("painless")));
@@ -314,7 +336,7 @@ public final class Health {
      * One tick. {@code items} finds the items whose effects still run; {@code needs} is false for those who neither eat nor
      * drink.
      */
-    public Toll tick(Function<String, ItemSpec> items, double max, boolean sprinting, boolean needs) {
+    public Toll tick(Function<String, ItemSpec> items, double max, boolean sprinting, boolean needs, double drain) {
         Map<Part, Double> parts = new HashMap<>();
         double spread = 0;
         for (Part part : Part.values()) {
@@ -373,7 +395,7 @@ public final class Health {
             }
         }
         if (needs) {
-            double rate = (sprinting ? 2 : 1) * (destroyed(Part.STOMACH) ? 3 : 1);
+            double rate = drain * (sprinting ? 2 : 1) * (destroyed(Part.STOMACH) ? 3 : 1);
             energy(-1.2 * rate / 1200);
             hydration(-1.8 * rate / 1200);
             spread += starve("energy_count", energy(), 200) + starve("hydration_count", hydration(), 160);

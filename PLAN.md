@@ -95,8 +95,8 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 
 | With | What | State |
 |---|---|---|
-| BEI | chest contents and item information categories; crafting recipes are read by the viewer | built, not seen in game |
-| JEI, REI | the same, as their own plugins (JEI stands aside when BEI is there) | built, not seen in game |
+| BEI | chest contents and item information categories; crafting recipes are read by the viewer | seen on a client |
+| JEI, REI | the same, as their own plugins (JEI stands aside when BEI is there) | seen on a client |
 | EMI | no build for NeoForge 26.3 | - |
 | ModJS | `OperatorsInfirmary` global, see `docs/scripting.md` | global seen working on a server; events and player methods not tried with a player |
 | KubeJS | datapack JSON and a helper script that loads the same object | helper unit tested only; no KubeJS build for 26.3 in our builds |

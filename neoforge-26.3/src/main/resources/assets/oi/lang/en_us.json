@@ -70,7 +70,7 @@
   "oi.tooltip.haste": "Haste for %s",
   "oi.tooltip.no_bleeding": "No new bleeding for %s",
   "oi.tooltip.clears": "Clears %s",
-  "oi.tooltip.heals": "Heals %s",
+  "oi.tooltip.heals": "Heals %s hearts",
   "oi.tooltip.painless": "No pain for %s",
   "oi.tooltip.energy": "Energy %s",
   "oi.tooltip.hydration": "Hydration %s",

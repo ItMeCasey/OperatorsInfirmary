@@ -85,7 +85,14 @@ dependencies {
     compileOnly "curse.maven:roughly-enough-items-310111:${rei_file}"
     compileOnly "curse.maven:architectury-api-419699:${architectury_file}"
     compileOnly "me.shedaniel.cloth:basic-math:${cloth_math_version}"
-    // dev runs only: -PdevJars=<paths of built mods, with ; between them>
+    // dev runs only: -PdevMods=jei or rei, and -PdevJars=<paths of built mods, with ; between them>
+    def devMods = (project.findProperty('devMods') ?: '').split(',') as List
+    if (devMods.contains('jei')) localRuntime "curse.maven:jei-238222:${jei_file}"
+    if (devMods.contains('rei')) {
+        localRuntime "curse.maven:roughly-enough-items-310111:${rei_file}"
+        localRuntime "curse.maven:architectury-api-419699:${architectury_file}"
+        localRuntime "me.shedaniel.cloth:cloth-config-neoforge:26.3.159"
+    }
     if (project.hasProperty('devJars')) localRuntime files(project.property('devJars').split(';'))
 }
 

@@ -11,7 +11,6 @@ public final class OiConfig {
     public static Supplier<Double> chance = () -> 1.0;
     public static Supplier<Double> drain = () -> 1.0;
     public static Supplier<Boolean> mobs = () -> true;
-    public static Supplier<Boolean> loot = () -> true;
 
     private OiConfig() {
     }
@@ -24,7 +23,6 @@ public final class OiConfig {
         chance = b.comment("Chance of injuries, as a factor.").define("injuryChance", 1.0, 0.0, 10.0);
         drain = b.comment("How fast energy and hydration run out, as a factor.").define("drainRate", 1.0, 0.0, 10.0);
         mobs = b.comment("Enemies listed in the oi:has_limbs tag have body parts too.").define("enemyLimbs", true);
-        loot = b.comment("Medicine and food are found in chests.").define("chestLoot", true);
         b.register();
     }
 }

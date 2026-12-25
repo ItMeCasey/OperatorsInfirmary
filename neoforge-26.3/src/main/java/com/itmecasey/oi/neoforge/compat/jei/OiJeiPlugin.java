@@ -7,6 +7,7 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -68,7 +69,7 @@ public class OiJeiPlugin implements IModPlugin {
 
         @Override
         public int getHeight() {
-            return ViewerPages.ROWS * 18;
+            return ViewerPages.ROWS * 18 + 12;
         }
 
         @Override
@@ -79,8 +80,13 @@ public class OiJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, ViewerPages.Chest page, IFocusGroup focuses) {
             for (int i = 0; i < page.items().size(); i++) {
-                builder.addOutputSlot(i % ViewerPages.COLUMNS * 18 + 1, i / ViewerPages.COLUMNS * 18 + 1).setStandardSlotBackground().add(page.items().get(i));
+                builder.addOutputSlot(i % ViewerPages.COLUMNS * 18 + 1, 12 + i / ViewerPages.COLUMNS * 18 + 1).setStandardSlotBackground().add(page.items().get(i));
             }
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, ViewerPages.Chest page, IFocusGroup focuses) {
+            builder.addText(page.title(), getWidth(), 10);
         }
 
         @Override

@@ -53,7 +53,7 @@ public final class Injuries {
             }
             return;
         }
-        if (damage >= 2 && random.getAsDouble() < Math.min(.6, .08 * damage) * factor) {
+        if (cause == Cause.HIT && damage >= 2 && random.getAsDouble() < Math.min(.6, .08 * damage) * factor) {
             health.bleed(part, Health.LIGHT);
         }
         if (damage >= 6 && random.getAsDouble() < Math.min(.4, .05 * (damage - 5)) * factor) {

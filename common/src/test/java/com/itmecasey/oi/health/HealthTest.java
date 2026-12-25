@@ -48,7 +48,7 @@ class HealthTest {
         health.bleed(Part.CHEST, Health.LIGHT);
         double taken = 0;
         for (int i = 0; i < Health.LIGHT_TICKS; i++) {
-            taken += health.tick(id -> null, 20, false, false).parts().getOrDefault(Part.CHEST, 0.0);
+            taken += health.tick(id -> null, 20, false, false, 1).parts().getOrDefault(Part.CHEST, 0.0);
         }
         assertEquals(10, taken);
         assertEquals(0, health.bleeding(Part.CHEST));
@@ -63,7 +63,7 @@ class HealthTest {
         Health health = new Health();
         health.use("pen", pen, 20);
         for (int i = 0; i < 40; i++) {
-            health.tick(id -> pen, 20, false, false);
+            health.tick(id -> pen, 20, false, false, 1);
         }
         assertEquals(80, health.hydration(), 1e-6);
     }
@@ -74,8 +74,27 @@ class HealthTest {
         health.energy(-100);
         double taken = 0;
         for (int i = 0; i < 400; i++) {
-            taken += health.tick(id -> null, 20, false, true).spread();
+            taken += health.tick(id -> null, 20, false, true, 1).spread();
         }
         assertEquals(2, taken);
+    }
+
+    @Test
+    void healsAddUpAndAPreventedDeathLeavesOneHealth() {
+        ItemSpec heal = new ItemSpec("bandage", Map.of("heal", 4.0, "heal_ticks", 10.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        Health health = new Health();
+        health.damage(Part.CHEST, 10, 20);
+        health.use("a", heal, 20);
+        health.use("a", heal, 20);
+        for (int i = 0; i < 10; i++) {
+            health.tick(id -> null, 20, false, false, 1);
+        }
+        assertEquals(1 - 2.0 / 17, health.left(Part.CHEST), 1e-6);
+        health.damage(Part.HEAD, 30, 20);
+        health.revive(20);
+        assertFalse(health.dead());
+        health.damage(Part.LEFT_ARM, 12, 20);
+        health.heal(100, 20);
+        assertFalse(health.healable());
     }
 }

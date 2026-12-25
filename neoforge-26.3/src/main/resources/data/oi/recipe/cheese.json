@@ -3,7 +3,8 @@
   "category": "misc",
   "ingredients": [
     "minecraft:paper",
-    "minecraft:milk_bucket"
+    "minecraft:milk_bucket",
+    "minecraft:yellow_dye"
   ],
   "result": {
     "id": "oi:cheese",

@@ -1,6 +1,5 @@
 package com.itmecasey.oi.neoforge;
 
-import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
 import com.itmecasey.oi.health.Health;
 import com.itmecasey.oi.health.Injuries;
@@ -24,6 +23,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no damage or heal hooks
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent; // core-bypass: Core has no damage hook
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent; // core-bypass: Core has no eating hook
@@ -58,7 +59,7 @@ public final class Medical {
         Codec<Map<String, Double>> codec = Codec.unboundedMap(Codec.STRING, Codec.DOUBLE);
         data = BarelyCoreEntities.data("oi", "health", codec, ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE).map(m -> (Map<String, Double>) m, HashMap::new).cast());
         BarelyCoreEntities.onJoin(entity -> {
-            if (entity instanceof LivingEntity living && !(living instanceof Player) && living.getType().builtInRegistryHolder().is(HAS_LIMBS)) {
+            if (entity instanceof LivingEntity living && !(living instanceof Player) && BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(living.getType()).is(HAS_LIMBS)) {
                 ENEMIES.add(living);
             }
         });
@@ -103,7 +104,7 @@ public final class Medical {
         if (entity instanceof Player player) {
             return !player.hasInfiniteMaterials() && !player.isSpectator() && entity.level().getDifficulty() != Difficulty.PEACEFUL;
         }
-        return OiConfig.mobs.get() && entity.getType().builtInRegistryHolder().is(HAS_LIMBS);
+        return OiConfig.mobs.get() && BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType()).is(HAS_LIMBS);
     }
 
     private static boolean limbs(LivingEntity entity) {
@@ -142,6 +143,10 @@ public final class Medical {
         } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             cause = Injuries.Cause.EXPLOSION;
             part = Part.values()[entity.getRandom().nextInt(Part.values().length)];
+            if (limbs) {
+                health.spread(real, max);
+            }
+        } else if (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC) || source.is(DamageTypes.SONIC_BOOM) || source.is(DamageTypes.THORNS)) {
             if (limbs) {
                 health.spread(real, max);
             }
@@ -200,10 +205,33 @@ public final class Medical {
     public static void change(ServerPlayer player, BiConsumer<Health, Double> what) {
         Health health = health(player);
         what.accept(health, (double) player.getMaxHealth());
-        if (limbs(player)) {
-            player.setHealth((float) Math.max(1, health.vital() * player.getMaxHealth()));
-        }
+        follow(player, health);
+    }
+
+    /** Brings the game's health in line after the body was changed by hand, killing properly if it has to. */
+    private static void follow(ServerPlayer player, Health health) {
         send(player);
+        if (limbs(player)) {
+            if (health.dead()) {
+                kill(player);
+            } else {
+                player.setHealth((float) (health.vital() * player.getMaxHealth()));
+            }
+        }
+    }
+
+    private static void follow(Player player, Health health) {
+        if (player instanceof ServerPlayer server) {
+            follow(server, health);
+        }
+    }
+
+    private static void kill(LivingEntity entity) {
+        if (entity.level() instanceof ServerLevel level) {
+            own = true;
+            entity.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
+            own = false;
+        }
     }
 
     public static void reset(ServerPlayer player) {
@@ -226,6 +254,11 @@ public final class Medical {
 
     // ---- items ----
 
+    /** Whether medicine that heals has anything to do. */
+    static boolean healable(Player player) {
+        return OiConfig.limbs.get() ? health(player).healable() : player.getHealth() < player.getMaxHealth();
+    }
+
     static void take(Player player, String name) {
         ItemSpec spec = Specs.get(name);
         Health health = health(player);
@@ -236,15 +269,12 @@ public final class Medical {
             }
         }
         health.use(name, spec, player.getMaxHealth());
-        // without Armory there is no sway to steady, so steady arms are the game's own haste
-        if (spec.get("arms_use") > 0 && !BarelyCoreMods.isLoaded("oa")) {
+        // steady arms are the game's own haste until Armory has a call for sway
+        if (spec.get("arms_use") > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.HASTE, (int) spec.get("lasts")));
         }
         spec.clears().forEach(id -> effect(id).ifPresent(player::removeEffect));
-        if (limbs(player)) {
-            player.setHealth((float) Math.max(1, health.vital() * player.getMaxHealth()));
-        }
-        send(player);
+        follow(player, health);
         ScriptEvents.fire("itemUsed", "player", player.getGameProfile().name(), "item", "oi:" + name);
     }
 
@@ -269,7 +299,7 @@ public final class Medical {
     static void tick(MinecraftServer server) {
         server.getPlayerList().getPlayers().forEach(Medical::tick);
         ENEMIES.removeIf(entity -> entity.isRemoved() || !entity.isAlive());
-        ENEMIES.forEach(Medical::tick);
+        List.copyOf(ENEMIES).forEach(Medical::tick);
     }
 
     private static void tick(LivingEntity entity) {
@@ -285,6 +315,8 @@ public final class Medical {
         boolean limbs = OiConfig.limbs.get();
         boolean player = entity instanceof Player;
         if (limbs) {
+            // alive with no head or chest: a totem or another mod prevented the death
+            health.revive(max);
             // whatever changed the health without saying so
             double expected = health.vital() * max;
             if (entity.getHealth() > expected + .01) {
@@ -296,13 +328,11 @@ public final class Medical {
             }
         }
         boolean needs = player && OiConfig.needs.get();
-        Map<String, Double> before = Map.of("e", health.energy(), "h", health.hydration());
-        Health.Toll toll = health.tick(Specs::get, max, entity.isSprinting(), needs);
-        if (needs) {
-            double extra = OiConfig.drain.get() - 1;
-            health.energy((health.energy() - before.get("e")) * extra);
-            health.hydration((health.hydration() - before.get("h")) * extra);
+        // without limbs healing items fill the hearts
+        if (!limbs && health.get("heal_ticks") > 0) {
+            entity.heal((float) health.get("heal_rate"));
         }
+        Health.Toll toll = health.tick(Specs::get, max, entity.isSprinting(), needs, OiConfig.drain.get());
         if (player) {
             regenerate((Player) entity, health, max);
             keepImmune(entity, health);
@@ -317,12 +347,14 @@ public final class Medical {
         if (harm > 0 && entity.level() instanceof ServerLevel level) {
             float loss = limbs ? (float) Math.max(0, entity.getHealth() - health.vital() * max) : (float) harm;
             if (health.dead() || loss >= entity.getHealth()) {
-                own = true;
-                entity.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
-                own = false;
+                kill(entity);
             } else if (loss > 0) {
                 entity.setHealth(entity.getHealth() - loss);
             }
+        }
+        // the game's health follows what this tick healed or hurt, so that the next one does not read it as someone else's doing
+        if (limbs && entity.isAlive() && !health.dead()) {
+            entity.setHealth((float) (health.vital() * max));
         }
         condition(entity, health);
         if (entity.tickCount % 10 == 0 || harm > 0) {
@@ -339,7 +371,8 @@ public final class Medical {
         if (effect != null && player.tickCount % Math.max(1, 50 >> effect.getAmplifier()) == 0) {
             health.heal(1, max);
         }
-        if (player.tickCount % 80 == 0 && player.getFoodData().getFoodLevel() >= 18) {
+        if (player.tickCount % 80 == 0 && player.getFoodData().getFoodLevel() >= 18
+                && ((ServerLevel) player.level()).getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)) {
             health.heal(1, max);
             player.causeFoodExhaustion(6);
         }

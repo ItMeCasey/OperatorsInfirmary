@@ -72,7 +72,7 @@ public final class ViewerPages {
             lines.add(Component.translatable("oi.tooltip.restores"));
         }
         if (spec.get("heal") > 0) {
-            lines.add(Component.translatable("oi.tooltip.heals", number(spec.get("heal"))));
+            lines.add(Component.translatable("oi.tooltip.heals", number(spec.get("heal") / 2)));
         }
         if (spec.get("painless") > 0) {
             lines.add(Component.translatable("oi.tooltip.painless", time(spec.get("painless"))));

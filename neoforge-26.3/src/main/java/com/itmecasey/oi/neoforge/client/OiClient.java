@@ -24,7 +24,21 @@ import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core cannot hide 
 public final class OiClient {
     public OiClient() {
         BarelyCoreClient.configScreen(ModInfo.ID);
+        if (System.getenv("OI_TOUR") != null) {
+            try {
+                Class.forName("com.itmecasey.oi.neoforge.dev.Tour").getMethod("install").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("OI_TOUR is set but the tour is not in this build (run with -PdevTools)", e);
+            }
+        }
         BarelyCoreClient.hudLayer(Ids.id("health"), (canvas, partial) -> draw(canvas));
+        // sprinting is the client's to decide, so bad legs stop it here as well as on the server
+        BarelyCoreClient.tick(minecraft -> {
+            LocalPlayer player = minecraft.player;
+            if (player != null && player.isSprinting() && Medical.counts(player) && Medical.health(player).legsBad()) {
+                player.setSprinting(false);
+            }
+        });
         BarelyCoreClient.itemTooltip((stack, context, flag, lines) -> {
             if (stack.getItem() instanceof OiItem item) {
                 lines.addAll(ViewerPages.lines(item.key()));
@@ -54,12 +68,12 @@ public final class OiClient {
         if (OiConfig.limbs.get()) {
             for (Part part : Part.values()) {
                 int[] box = FIGURE[part.ordinal()];
-                canvas.fill(x + box[0], y + box[1], box[2], box[3], color(health.left(part)));
+                fill(canvas, x + box[0], y + box[1], box[2], box[3], color(health.left(part)));
                 if (health.bleeding(part) > 0) {
-                    canvas.fill(x + box[0], y + box[1], 3, 3, health.bleeding(part) == Health.HEAVY ? 0xFFFF2020 : 0xFFFF8080);
+                    fill(canvas, x + box[0], y + box[1], 3, 3, health.bleeding(part) == Health.HEAVY ? 0xFFFF2020 : 0xFFFF8080);
                 }
                 if (health.broken(part)) {
-                    canvas.fill(x + box[0] + box[2] - 3, y + box[1], 3, 3, 0xFFFFFFFF);
+                    fill(canvas, x + box[0] + box[2] - 3, y + box[1], 3, 3, 0xFFFFFFFF);
                 }
             }
         }
@@ -67,6 +81,10 @@ public final class OiClient {
             canvas.shadowText(Component.translatable("oi.hud.energy").append(" " + Math.round(health.energy())), x + 30, y + 4, 0xFFFFE08A);
             canvas.shadowText(Component.translatable("oi.hud.hydration").append(" " + Math.round(health.hydration())), x + 30, y + 16, 0xFF8AD0FF);
         }
+    }
+
+    private static void fill(Canvas canvas, int x, int y, int width, int height, int color) {
+        canvas.fill(x, y, x + width, y + height, color);
     }
 
     private static int color(double left) {

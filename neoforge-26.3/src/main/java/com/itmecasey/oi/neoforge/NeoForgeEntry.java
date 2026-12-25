@@ -18,7 +18,7 @@ public final class NeoForgeEntry {
         Content.register();
         Medical.register();
         for (var chest : Specs.read("/oi_chests.json").getAsJsonArray()) {
-            // the config is not loaded yet; the tables stay added and a pack turns them off by datapack
+            // a pack turns these off by datapack
             BarelyCoreLoot.addTable(Identifier.withDefaultNamespace("chests/" + chest.getAsString()), Ids.id("extra/" + chest.getAsString()));
         }
         BarelyCoreEvents.reloadListener(Ids.id("item_stats"), new Specs());

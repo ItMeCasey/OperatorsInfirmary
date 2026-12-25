@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-25
-Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the HUD design is being picked and nothing has been seen in game.
+Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the HUD design is being picked and a scripted client run has tried damage, items, an enemy and the viewers.
 Spend: none
 
 ## Foundation
@@ -12,7 +12,7 @@ Spend: none
 - [x] 58 items with models, recipes and chest loot (w:3)
 - [~] HUD: picked design with body figure (placeholder in place) (w:3)
 - [x] Unit tests and headless self test pass locally (w:2)
-- [ ] Lint, review and client smoke gates (w:2)
+- [~] Lint and review done, client tour run; open review items and smoke gate left (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
 ## Later
@@ -28,7 +28,7 @@ Spend: none
 
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
-- [~] BEI, JEI and REI categories and information pages (built, not seen in game) (w:3)
+- [x] BEI, JEI and REI categories and information pages (seen on a client; EMI has no 26.3 build) (w:3)
 - [~] ModJS global (loads on a server; events not tried with a player) (w:2)
 - [~] KubeJS helper script and datapack JSON (not run with KubeJS) (w:1)
 - [ ] Wiki Compatibility and Scripting pages (w:1)

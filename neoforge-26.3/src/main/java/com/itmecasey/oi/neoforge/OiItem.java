@@ -49,7 +49,7 @@ public final class OiItem extends Item {
                 return InteractionResult.SUCCESS;
             }
         }
-        if (empty(stack) || !Medical.health(player).helps(spec)) {
+        if (empty(stack) || !Medical.health(player).helps(spec, Medical.healable(player))) {
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide() && !ScriptEvents.fire("itemUse", "player", player.getGameProfile().name(), "item", "oi:" + name)) {
