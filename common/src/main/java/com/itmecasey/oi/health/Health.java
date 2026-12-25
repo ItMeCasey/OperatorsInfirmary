@@ -303,6 +303,24 @@ public final class Health {
     }
 
     /** How much longer using things takes. */
+    public double treatFactor() {
+        return useFactor() * (1 - Math.min(.9, get("skill.treatment")));
+    }
+
+    /** The share by which a skill shortens treatment, kept here so that the client sees it. */
+    public void treatmentSkill(double share) {
+        set("skill.treatment", share);
+    }
+
+    /** How many bleeds, fractures and destroyed parts there are. */
+    public int injuries() {
+        int count = 0;
+        for (Part part : Part.values()) {
+            count += (bleeding(part) > 0 ? 1 : 0) + (broken(part) ? 1 : 0) + (destroyed(part) ? 1 : 0);
+        }
+        return count;
+    }
+
     public double useFactor() {
         return (armsBad() ? 1.5 : 1) * (pain() ? 1.25 : 1);
     }

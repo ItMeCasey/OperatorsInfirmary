@@ -36,7 +36,8 @@ public final class Treatment {
     }
 
     public static int ticks(ItemStack stack, Health health) {
-        return (int) Math.max(1, Math.round(Specs.get(((OiItem) stack.getItem()).key()).get("use_ticks") * health.useFactor()));
+        ItemSpec spec = Specs.get(((OiItem) stack.getItem()).key());
+        return (int) Math.max(1, Math.round(spec.get("use_ticks") * (spec.food() ? health.useFactor() : health.treatFactor())));
     }
 
     /** The stack in this slot of the window, or on the cursor for -1; empty when the player may not take from there. */

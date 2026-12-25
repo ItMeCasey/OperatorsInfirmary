@@ -295,7 +295,13 @@ public final class Medical {
                 player.getFoodData().eat(new FoodProperties(nutrition, (float) spec.get("saturation"), true));
             }
         }
-        health.use(name, spec, player.getMaxHealth(), at);
+        int injuries = health.injuries();
+        health.use(name, player instanceof ServerPlayer server ? spec.stronger(TheaterLink.bonus(server, TheaterLink.PHARMACY)) : spec,
+                player.getMaxHealth(), at);
+        if (player instanceof ServerPlayer server && !spec.food()) {
+            TheaterLink.stat(server, "medicine.used", 1);
+            TheaterLink.stat(server, "injuries.treated", injuries - health.injuries());
+        }
         // without Armory there is no sway to steady, so steady arms are the game's own haste
         if (spec.get("arms_use") > 0 && !ArmoryLink.active()) {
             player.addEffect(new MobEffectInstance(MobEffects.HASTE, (int) spec.get("lasts")));
@@ -384,6 +390,9 @@ public final class Medical {
             entity.setHealth((float) (health.vital() * max));
         }
         condition(entity, health);
+        if (entity instanceof ServerPlayer server && entity.tickCount % 20 == 0) {
+            health.treatmentSkill(TheaterLink.bonus(server, TheaterLink.SURGERY));
+        }
         if (entity instanceof ServerPlayer server && entity.tickCount % 10 == 0 && ArmoryLink.active()) {
             steady(server, health);
         } else if (entity instanceof Mob mob && entity.tickCount % 10 == 0 && ArmoryLink.active() && health.armsBad()) {

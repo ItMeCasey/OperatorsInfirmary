@@ -103,4 +103,5 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 | Operator's Armory | bullets hit their zone's limb, pens and injuries change stamina and sway, items have weights (reflection until `oa-api` is on our Maven) | needs Armory's unreleased calls; zones seen on a client with a Stray. enemies with hurt arms shoot wide |
 | Operator's Theater | in a Raid world vanilla chests hold none of the items and medicine cannot be crafted | built, not tried in game; viewers still show the recipes and chest pages there |
 | Operator's Armory screen | Health is a tab there: pick medicine from the list, then click a part; without Armory's tabs it stays the drawer | built, not tried in game; dragging needs a release call in `GearTabs` |
+| Operator's Theater skills and stats | Surgery shortens treatment, Pharmacy strengthens what medicine heals and how long it works; medicine used and injuries treated are counted | built, not tried in game |
 | Jade, SMWTI | nothing to show: the mod adds no blocks or entities | - |

@@ -63,7 +63,7 @@ public final class OiItem extends Item {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity user) {
         Health health = Medical.health(user);
-        return (int) Math.max(1, Math.round(Specs.get(name).get("use_ticks") * health.useFactor()));
+        return (int) Math.max(1, Math.round(Specs.get(name).get("use_ticks") * (Specs.get(name).food() ? health.useFactor() : health.treatFactor())));
     }
 
     @Override

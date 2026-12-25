@@ -40,6 +40,7 @@ public final class NeoForgeEntry {
         });
         KubeJsBridge.install(BarelyCoreMods.gameDir());
         BarelyCoreEvents.serverStarted(OiApi::server);
+        BarelyCoreEvents.serverStarted(server -> TheaterLink.connect());
         BarelyCoreEvents.serverStarted(server -> ArmoryLink.connect());
         BarelyCoreEvents.serverStopping(server -> OiApi.server(null));
         BarelyCoreEvents.commands((dispatcher, context) -> OiCommands.register(dispatcher));

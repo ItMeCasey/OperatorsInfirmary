@@ -139,4 +139,18 @@ class HealthTest {
         health.use("surgery_kit", surgery, 20, Part.LEFT_LEG);
         assertFalse(health.destroyed(Part.LEFT_LEG));
     }
+
+    @Test
+    void skillsShortenTreatmentAndStrengthenMedicine() {
+        Health health = new Health();
+        health.treatmentSkill(.3);
+        assertEquals(.7, health.treatFactor(), 1e-9);
+        assertEquals(1, health.useFactor(), 1e-9);
+        ItemSpec pen = new ItemSpec("pen", Map.of("heal", 10.0, "lasts", 100.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        assertEquals(12, pen.stronger(.2).get("heal"), 1e-9);
+        assertEquals(120, pen.stronger(.2).get("lasts"), 1e-9);
+        health.fracture(Part.LEFT_LEG);
+        health.bleed(Part.HEAD, Health.LIGHT);
+        assertEquals(2, health.injuries());
+    }
 }
