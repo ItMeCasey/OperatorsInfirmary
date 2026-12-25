@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "ot:stray",
+      "required": false
+    },
+    {
+      "id": "ot:warden",
+      "required": false
+    },
+    {
+      "id": "ot:crow",
+      "required": false
+    },
+    {
+      "id": "ot:black_guard",
+      "required": false
+    },
+    {
+      "id": "ot:foreman",
+      "required": false
+    },
+    {
+      "id": "ot:foreman_guard",
+      "required": false
+    }
+  ]
+}

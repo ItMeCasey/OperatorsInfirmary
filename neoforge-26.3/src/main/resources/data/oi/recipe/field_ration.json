@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:bread",
+    "minecraft:cooked_beef",
+    "minecraft:cookie",
+    "minecraft:apple"
+  ],
+  "result": {
+    "id": "oi:field_ration",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:sugar",
+    "minecraft:glow_berries",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "oi:sports_drink",
+    "count": 1
+  }
+}

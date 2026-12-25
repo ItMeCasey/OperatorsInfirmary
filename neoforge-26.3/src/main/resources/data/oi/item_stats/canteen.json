@@ -1,0 +1,12 @@
+{
+  "kind": "drink",
+  "use_ticks": 50,
+  "uses": 3,
+  "stack": 1,
+  "weight": 1.2,
+  "energy": 0,
+  "hydration": 35,
+  "nutrition": 0,
+  "saturation": 0,
+  "refill": "minecraft:water"
+}

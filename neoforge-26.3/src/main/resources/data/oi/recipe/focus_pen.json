@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:golden_carrot",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "oi:focus_pen",
+    "count": 1
+  }
+}

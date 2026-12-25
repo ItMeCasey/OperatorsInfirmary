@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:cocoa_beans",
+    "minecraft:wheat_seeds"
+  ],
+  "result": {
+    "id": "oi:canned_beans",
+    "count": 1
+  }
+}

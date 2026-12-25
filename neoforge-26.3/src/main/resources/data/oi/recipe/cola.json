@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:sugar",
+    "minecraft:cocoa_beans",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "oi:cola",
+    "count": 2
+  }
+}

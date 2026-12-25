@@ -1,0 +1,12 @@
+{
+  "kind": "bandage",
+  "use_ticks": 50,
+  "uses": 1,
+  "stack": 16,
+  "weight": 0.05,
+  "stops": [
+    "light_bleed"
+  ],
+  "heal": 2,
+  "heal_ticks": 100
+}

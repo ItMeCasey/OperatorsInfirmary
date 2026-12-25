@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:cooked_cod"
+  ],
+  "result": {
+    "id": "oi:canned_fish",
+    "count": 1
+  }
+}

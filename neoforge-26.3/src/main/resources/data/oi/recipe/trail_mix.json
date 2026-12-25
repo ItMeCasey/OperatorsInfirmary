@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:wheat_seeds",
+    "minecraft:sweet_berries",
+    "minecraft:cocoa_beans"
+  ],
+  "result": {
+    "id": "oi:trail_mix",
+    "count": 2
+  }
+}

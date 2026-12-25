@@ -1,0 +1,18 @@
+{
+  "kind": "pen",
+  "use_ticks": 24,
+  "uses": 1,
+  "stack": 4,
+  "weight": 0.04,
+  "painless": 1200,
+  "lasts": 1200,
+  "stamina_use": 0.5,
+  "stamina_back": 2.0,
+  "speed": 1.1,
+  "after": {
+    "delay": 1200,
+    "lasts": 1200,
+    "stamina_back": 0.5,
+    "hydration": -20
+  }
+}

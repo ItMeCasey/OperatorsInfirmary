@@ -1,0 +1,11 @@
+{
+  "kind": "drink",
+  "use_ticks": 32,
+  "uses": 1,
+  "stack": 16,
+  "weight": 0.2,
+  "energy": 0,
+  "hydration": 22,
+  "nutrition": 0,
+  "saturation": 0
+}

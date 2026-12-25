@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:baked_potato"
+  ],
+  "result": {
+    "id": "oi:potato_chips",
+    "count": 1
+  }
+}

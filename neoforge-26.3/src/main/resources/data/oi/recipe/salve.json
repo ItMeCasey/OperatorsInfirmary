@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:honeycomb",
+    "minecraft:dandelion"
+  ],
+  "result": {
+    "id": "oi:salve",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:bread",
+    "minecraft:bread",
+    "minecraft:bread"
+  ],
+  "result": {
+    "id": "oi:bread_loaf",
+    "count": 1
+  }
+}

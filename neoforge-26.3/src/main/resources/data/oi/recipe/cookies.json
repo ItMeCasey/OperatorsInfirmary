@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:cookie",
+    "minecraft:cookie",
+    "minecraft:cookie"
+  ],
+  "result": {
+    "id": "oi:cookies",
+    "count": 1
+  }
+}

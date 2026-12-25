@@ -1,0 +1,11 @@
+{
+  "kind": "bandage",
+  "use_ticks": 40,
+  "uses": 1,
+  "stack": 8,
+  "weight": 0.08,
+  "stops": [
+    "light_bleed",
+    "heavy_bleed"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "splint",
+  "use_ticks": 90,
+  "uses": 4,
+  "stack": 1,
+  "weight": 1.1,
+  "fixes": [
+    "fracture"
+  ]
+}

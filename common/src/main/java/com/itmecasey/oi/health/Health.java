@@ -1,0 +1,393 @@
+package com.itmecasey.oi.health;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * The medical state of one being. Each part holds how much of it is lost, from 0 to 1. Everything is kept in one map of
+ * names to numbers, so saving and sending it is the map itself; a missing name is 0.
+ */
+public final class Health {
+    public static final int LIGHT = 1;
+    public static final int HEAVY = 2;
+    public static final int LIGHT_TICKS = 1200;
+    public static final int LIGHT_EVERY = 120;
+    public static final int HEAVY_EVERY = 60;
+
+    private final Map<String, Double> values;
+
+    public Health() {
+        this(Map.of());
+    }
+
+    public Health(Map<String, Double> saved) {
+        values = new HashMap<>(saved);
+    }
+
+    public Map<String, Double> save() {
+        return Map.copyOf(values);
+    }
+
+    public double get(String key) {
+        return values.getOrDefault(key, 0.0);
+    }
+
+    public void set(String key, double value) {
+        if (value == 0) {
+            values.remove(key);
+        } else {
+            values.put(key, value);
+        }
+    }
+
+    private void add(String key, double value) {
+        set(key, get(key) + value);
+    }
+
+    // ---- parts ----
+
+    public double lost(Part part) {
+        return get("lost." + part.key());
+    }
+
+    public double left(Part part) {
+        return 1 - lost(part);
+    }
+
+    public boolean destroyed(Part part) {
+        return lost(part) >= 1;
+    }
+
+    private void lose(Part part, double share) {
+        double next = lost(part) + share;
+        set("lost." + part.key(), next < 1e-9 ? 0 : next > 1 - 1e-9 ? 1 : next);
+    }
+
+    public boolean dead() {
+        return destroyed(Part.HEAD) || destroyed(Part.CHEST);
+    }
+
+    /** What the rest of the game sees: the worse of head and chest. */
+    public double vital() {
+        return Math.min(left(Part.HEAD), left(Part.CHEST));
+    }
+
+    public boolean unhurt() {
+        for (Part part : Part.values()) {
+            if (lost(part) > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Damage to one part. What a limb cannot take any more is shared by the others. */
+    public void damage(Part part, double amount, double max) {
+        double room = left(part) * max * part.share;
+        lose(part, amount / (max * part.share));
+        double over = amount - room;
+        if (over > 1e-6 && !part.vital()) {
+            int others = 0;
+            for (Part other : Part.values()) {
+                if (other != part && !destroyed(other)) {
+                    others++;
+                }
+            }
+            for (Part other : Part.values()) {
+                if (other != part && !destroyed(other)) {
+                    lose(other, over / others / (max * other.share));
+                }
+            }
+        }
+    }
+
+    /** Damage with no place: every part loses the same share, so it kills after as much as without limbs. */
+    public void spread(double amount, double max) {
+        for (Part part : Part.values()) {
+            lose(part, amount / max);
+        }
+    }
+
+    /** Fills the worst part first. A destroyed part takes nothing. Returns what was not needed. */
+    public double heal(double amount, double max) {
+        while (amount > 1e-6) {
+            Part worst = null;
+            for (Part part : Part.values()) {
+                if (!destroyed(part) && lost(part) > 1e-6 && (worst == null || lost(part) > lost(worst))) {
+                    worst = part;
+                }
+            }
+            if (worst == null) {
+                break;
+            }
+            double take = Math.min(amount, lost(worst) * max * worst.share);
+            lose(worst, -take / (max * worst.share));
+            amount -= take;
+        }
+        return amount;
+    }
+
+    /** Surgery: the first destroyed limb works again, with one health. */
+    public boolean restore(double max) {
+        for (Part part : Part.values()) {
+            if (destroyed(part)) {
+                set("lost." + part.key(), 1 - 1 / (max * part.share));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean anyDestroyed() {
+        for (Part part : Part.values()) {
+            if (destroyed(part)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- injuries ----
+
+    public int bleeding(Part part) {
+        return (int) get("bleed." + part.key());
+    }
+
+    public void bleed(Part part, int kind) {
+        if (get("no_bleed") > 0 || kind < bleeding(part)) {
+            return;
+        }
+        set("bleed." + part.key(), kind);
+        set("bleed_ticks." + part.key(), kind == LIGHT ? LIGHT_TICKS : 0);
+    }
+
+    public boolean broken(Part part) {
+        return get("broken." + part.key()) > 0;
+    }
+
+    public void fracture(Part part) {
+        if (part.arm() || part.leg()) {
+            set("broken." + part.key(), 1);
+        }
+    }
+
+    public boolean bleedingAt(int kind) {
+        for (Part part : Part.values()) {
+            if (bleeding(part) == kind) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean anyBroken() {
+        for (Part part : Part.values()) {
+            if (broken(part)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Stops the worst bleeding of the given kinds on one part. */
+    public boolean stopBleeding(boolean light, boolean heavy) {
+        for (int kind = HEAVY; kind >= LIGHT; kind--) {
+            if (kind == HEAVY ? !heavy : !light) {
+                continue;
+            }
+            for (Part part : Part.values()) {
+                if (bleeding(part) == kind) {
+                    set("bleed." + part.key(), 0);
+                    set("bleed_ticks." + part.key(), 0);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean fixFracture() {
+        // legs before arms: a broken leg holds the player up most
+        for (Part part : new Part[] {Part.LEFT_LEG, Part.RIGHT_LEG, Part.LEFT_ARM, Part.RIGHT_ARM}) {
+            if (broken(part)) {
+                set("broken." + part.key(), 0);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean pain() {
+        if (get("painless") > 0) {
+            return false;
+        }
+        return bleedingAt(LIGHT) || bleedingAt(HEAVY) || anyBroken() || anyDestroyed();
+    }
+
+    public boolean legsBad() {
+        return broken(Part.LEFT_LEG) || broken(Part.RIGHT_LEG) || destroyed(Part.LEFT_LEG) || destroyed(Part.RIGHT_LEG);
+    }
+
+    public boolean armsBad() {
+        return broken(Part.LEFT_ARM) || broken(Part.RIGHT_ARM) || destroyed(Part.LEFT_ARM) || destroyed(Part.RIGHT_ARM);
+    }
+
+    /** How much longer using things takes. */
+    public double useFactor() {
+        return (armsBad() ? 1.5 : 1) * (pain() ? 1.25 : 1);
+    }
+
+    // ---- needs, kept as what is missing so that a fresh body is all zeros ----
+
+    public double energy() {
+        return 100 - get("tired");
+    }
+
+    public double hydration() {
+        return 100 - get("thirst");
+    }
+
+    public void energy(double change) {
+        set("tired", Math.min(100, Math.max(0, get("tired") - change)));
+    }
+
+    public void hydration(double change) {
+        set("thirst", Math.min(100, Math.max(0, get("thirst") - change)));
+    }
+
+    // ---- items ----
+
+    /** Whether the item would do anything now. Food and drink always can be taken. */
+    public boolean helps(ItemSpec item) {
+        if (item.food()) {
+            return true;
+        }
+        if (item.stops().contains("light_bleed") && bleedingAt(LIGHT) || item.stops().contains("heavy_bleed") && bleedingAt(HEAVY)) {
+            return true;
+        }
+        return switch (item.kind()) {
+            case "bandage" -> item.get("heal") > 0 && !unhurt();
+            case "splint" -> anyBroken();
+            case "surgery" -> anyDestroyed();
+            case "painkiller" -> pain() || item.get("heal") > 0 && !unhurt();
+            default -> true;
+        };
+    }
+
+    /** One use of an item. {@code id} names it for its effects that last. */
+    public void use(String id, ItemSpec item, double max) {
+        stopBleeding(item.stops().contains("light_bleed"), item.stops().contains("heavy_bleed"));
+        if (item.fixes() && fixFracture() && item.get("walk_ticks") > 0) {
+            set("splinted", item.get("walk_ticks"));
+        }
+        if (item.kind().equals("surgery")) {
+            restore(max);
+        }
+        energy(item.get("energy"));
+        hydration(item.get("hydration"));
+        if (item.get("heal") > 0) {
+            set("heal_rate", item.get("heal") / Math.max(1, item.get("heal_ticks")));
+            set("heal_ticks", Math.max(1, item.get("heal_ticks")));
+        }
+        if (item.get("painless") > 0) {
+            set("painless", Math.max(get("painless"), item.get("painless")));
+        }
+        if (item.numbers().containsKey("no_bleeding")) {
+            set("no_bleed", item.get("lasts"));
+        }
+        if (item.get("lasts") > 0) {
+            set("on." + id, item.get("lasts"));
+        }
+        if (!item.after().isEmpty()) {
+            set("wait." + id, Math.max(1, item.afterGet("delay")));
+        }
+    }
+
+    // ---- time ----
+
+    /** What a tick costs: bleeding on a part and damage with no place. */
+    public record Toll(Map<Part, Double> parts, double spread) {
+    }
+
+    /**
+     * One tick. {@code items} finds the items whose effects still run; {@code needs} is false for those who neither eat nor
+     * drink.
+     */
+    public Toll tick(Function<String, ItemSpec> items, double max, boolean sprinting, boolean needs) {
+        Map<Part, Double> parts = new HashMap<>();
+        double spread = 0;
+        for (Part part : Part.values()) {
+            int kind = bleeding(part);
+            if (kind == 0) {
+                continue;
+            }
+            double count = get("bleed_count." + part.key()) + 1;
+            if (count >= (kind == LIGHT ? LIGHT_EVERY : HEAVY_EVERY)) {
+                count = 0;
+                parts.put(part, 1.0);
+            }
+            set("bleed_count." + part.key(), count);
+            if (kind == HEAVY && needs) {
+                hydration(-6.0 / 1200);
+            }
+            if (kind == LIGHT) {
+                add("bleed_ticks." + part.key(), -1);
+                if (get("bleed_ticks." + part.key()) <= 0) {
+                    set("bleed." + part.key(), 0);
+                    set("bleed_count." + part.key(), 0);
+                }
+            }
+        }
+        if (get("heal_ticks") > 0) {
+            heal(get("heal_rate"), max);
+            add("heal_ticks", -1);
+            if (get("heal_ticks") <= 0) {
+                set("heal_rate", 0);
+            }
+        }
+        for (String key : new String[] {"painless", "no_bleed", "splinted"}) {
+            if (get(key) > 0) {
+                add(key, -1);
+            }
+        }
+        for (String key : values.keySet().toArray(String[]::new)) {
+            if (key.startsWith("on.")) {
+                add(key, -1);
+            } else if (key.startsWith("wait.")) {
+                add(key, -1);
+                String id = key.substring(5);
+                ItemSpec item = items.apply(id);
+                if (get(key) <= 0 && item != null) {
+                    set("after." + id, Math.max(1, item.afterGet("lasts")));
+                }
+            } else if (key.startsWith("after.")) {
+                ItemSpec item = items.apply(key.substring(6));
+                if (item != null) {
+                    double lasts = Math.max(1, item.afterGet("lasts"));
+                    energy(item.afterGet("energy") / lasts);
+                    hydration(item.afterGet("hydration") / lasts);
+                    spread += Math.max(0, -item.afterGet("health_max")) / lasts;
+                }
+                add(key, -1);
+            }
+        }
+        if (needs) {
+            double rate = (sprinting ? 2 : 1) * (destroyed(Part.STOMACH) ? 3 : 1);
+            energy(-1.2 * rate / 1200);
+            hydration(-1.8 * rate / 1200);
+            spread += starve("energy_count", energy(), 200) + starve("hydration_count", hydration(), 160);
+        }
+        return new Toll(parts, spread);
+    }
+
+    private double starve(String key, double value, int every) {
+        if (value > 0) {
+            set(key, 0);
+            return 0;
+        }
+        double count = get(key) + 1;
+        set(key, count >= every ? 0 : count);
+        return count >= every ? 1 : 0;
+    }
+}

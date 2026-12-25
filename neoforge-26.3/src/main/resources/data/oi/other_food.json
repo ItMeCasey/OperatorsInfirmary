@@ -1,0 +1,85 @@
+{
+  "energy": {
+    "per_nutrition": 4,
+    "per_saturation": 1,
+    "most": 80
+  },
+  "hydration": [
+    {
+      "items": [
+        "minecraft:honey_bottle"
+      ],
+      "is": 5
+    },
+    {
+      "tag": "c:drinks/magic",
+      "is": 15
+    },
+    {
+      "tag": "c:drinks/ominous",
+      "is": 5
+    },
+    {
+      "tag": "c:drinks/water",
+      "is": 30
+    },
+    {
+      "tag": "c:drinks/milk",
+      "is": 25
+    },
+    {
+      "tag": "c:drinks/juice",
+      "is": 30
+    },
+    {
+      "tag": "c:drinks",
+      "is": 25
+    },
+    {
+      "tag": "heirloomkitchen:meal/drinks",
+      "is": 30
+    },
+    {
+      "tag": "c:foods/soup",
+      "is": 20
+    },
+    {
+      "items": [
+        "minecraft:melon_slice"
+      ],
+      "is": 12
+    },
+    {
+      "tag": "c:foods/fruit",
+      "is": 10
+    },
+    {
+      "tag": "c:foods/berry",
+      "is": 6
+    },
+    {
+      "tag": "c:foods/vegetable",
+      "is": 4
+    },
+    {
+      "tag": "c:foods/bread",
+      "is": -6
+    },
+    {
+      "tag": "c:foods/cookie",
+      "is": -4
+    },
+    {
+      "tag": "c:foods/cooked_meat",
+      "is": -3
+    },
+    {
+      "tag": "c:foods/cooked_fish",
+      "is": -3
+    },
+    {
+      "else": true,
+      "is": 0
+    }
+  ]
+}

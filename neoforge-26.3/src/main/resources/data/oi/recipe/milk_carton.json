@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:milk_bucket"
+  ],
+  "result": {
+    "id": "oi:milk_carton",
+    "count": 2
+  }
+}

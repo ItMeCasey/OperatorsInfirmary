@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:spider_eye",
+    "minecraft:milk_bucket"
+  ],
+  "result": {
+    "id": "oi:antidote_pen",
+    "count": 1
+  }
+}

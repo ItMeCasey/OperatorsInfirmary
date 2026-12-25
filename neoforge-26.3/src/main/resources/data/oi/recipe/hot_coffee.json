@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:cocoa_beans",
+    "minecraft:cocoa_beans",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "oi:hot_coffee",
+    "count": 1
+  }
+}

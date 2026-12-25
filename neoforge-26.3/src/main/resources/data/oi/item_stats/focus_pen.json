@@ -1,0 +1,15 @@
+{
+  "kind": "pen",
+  "use_ticks": 24,
+  "uses": 1,
+  "stack": 4,
+  "weight": 0.04,
+  "lasts": 2400,
+  "aim_sway": 0.4,
+  "arms_use": 0.5,
+  "after": {
+    "delay": 2400,
+    "lasts": 1200,
+    "aim_sway": 1.5
+  }
+}

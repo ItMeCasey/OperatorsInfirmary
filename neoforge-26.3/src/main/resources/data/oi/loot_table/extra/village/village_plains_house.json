@@ -1,0 +1,229 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "oi:apple_juice",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:beef_jerky",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:bread_loaf",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_beans",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_corn",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_fish",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_peaches",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_pineapple",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_stew",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canned_tuna",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:canteen",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:cereal",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:cheese",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:chocolate",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:coconut_water",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:cola",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:cookies",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:crackers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:energy_drink",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:field_ration",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:granola_bar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:gummy_candy",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:hot_coffee",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:iced_coffee",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:iced_tea",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:instant_noodles",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:juice_carton",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:lemon_soda",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:luncheon_meat",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:milk_carton",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:orange_soda",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:peanut_butter",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:pickles",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:potato_chips",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:protein_bar",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:salami",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:sports_drink",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:strawberry_jam",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:tomato_soup",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:trail_mix",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:water_bottle",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:water_jug",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:water_pouch",
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

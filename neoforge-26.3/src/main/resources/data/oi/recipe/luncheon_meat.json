@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:cooked_porkchop"
+  ],
+  "result": {
+    "id": "oi:luncheon_meat",
+    "count": 1
+  }
+}

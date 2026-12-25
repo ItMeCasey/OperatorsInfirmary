@@ -1,0 +1,10 @@
+{
+  "kind": "painkiller",
+  "use_ticks": 50,
+  "uses": 6,
+  "stack": 1,
+  "weight": 0.09,
+  "painless": 8400,
+  "hydration": -10,
+  "energy": -4
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "oi:crackers",
+    "count": 2
+  }
+}

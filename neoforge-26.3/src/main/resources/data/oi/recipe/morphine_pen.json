@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:poppy",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "oi:morphine_pen",
+    "count": 1
+  }
+}

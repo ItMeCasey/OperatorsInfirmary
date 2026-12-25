@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:apple",
+    "minecraft:apple"
+  ],
+  "result": {
+    "id": "oi:apple_juice",
+    "count": 1
+  }
+}

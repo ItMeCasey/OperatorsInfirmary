@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:cooked_salmon"
+  ],
+  "result": {
+    "id": "oi:canned_tuna",
+    "count": 1
+  }
+}

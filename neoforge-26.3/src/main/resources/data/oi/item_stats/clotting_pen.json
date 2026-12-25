@@ -1,0 +1,18 @@
+{
+  "kind": "pen",
+  "use_ticks": 24,
+  "uses": 1,
+  "stack": 4,
+  "weight": 0.04,
+  "stops": [
+    "light_bleed",
+    "heavy_bleed"
+  ],
+  "lasts": 2400,
+  "no_bleeding": true,
+  "after": {
+    "delay": 2400,
+    "lasts": 1200,
+    "health_max": -2
+  }
+}

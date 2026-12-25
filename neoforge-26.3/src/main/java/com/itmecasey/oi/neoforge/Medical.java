@@ -1,0 +1,351 @@
+package com.itmecasey.oi.neoforge;
+
+import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
+import com.itmecasey.oi.health.Health;
+import com.itmecasey.oi.health.Injuries;
+import com.itmecasey.oi.health.ItemSpec;
+import com.itmecasey.oi.health.Part;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.food.FoodProperties;
+import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core has no damage or heal hooks
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent; // core-bypass: Core has no damage hook
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent; // core-bypass: Core has no eating hook
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent; // core-bypass: Core has no heal hook
+
+/** The server's side of bodies: keeps them, hurts them, and lets time pass. */
+public final class Medical {
+    private static final TagKey<EntityType<?>> HAS_LIMBS = TagKey.create(Registries.ENTITY_TYPE, Ids.id("has_limbs"));
+    private static BarelyCoreEntities.Data<Map<String, Double>> data;
+    private static final Map<LivingEntity, Health> LIVE = new WeakHashMap<>();
+    private static final List<LivingEntity> ENEMIES = new ArrayList<>();
+    /** Set while the mod's own bleeding or hunger hurts, so that it is not placed on the body a second time. */
+    private static boolean own;
+
+    private Medical() {
+    }
+
+    static void register() {
+        Codec<Map<String, Double>> codec = Codec.unboundedMap(Codec.STRING, Codec.DOUBLE);
+        data = BarelyCoreEntities.data("oi", "health", codec, ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE).map(m -> (Map<String, Double>) m, HashMap::new).cast());
+        BarelyCoreEntities.onJoin(entity -> {
+            if (entity instanceof LivingEntity living && !(living instanceof Player) && living.getType().builtInRegistryHolder().is(HAS_LIMBS)) {
+                ENEMIES.add(living);
+            }
+        });
+        // core-bypass: Core has no damage hook
+        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, Medical::hurt);
+        // core-bypass: Core has no heal hook
+        NeoForge.EVENT_BUS.addListener(LivingHealEvent.class, Medical::healed);
+        // core-bypass: Core has no eating hook
+        NeoForge.EVENT_BUS.addListener(LivingEntityUseItemEvent.Finish.class, Medical::ate);
+    }
+
+    static void clear() {
+        LIVE.clear();
+        ENEMIES.clear();
+    }
+
+    /** The body of anything; on the client, what the server last sent. */
+    public static Health health(LivingEntity entity) {
+        if (!entity.level().isClientSide()) {
+            Health health = LIVE.get(entity);
+            if (health != null) {
+                return health;
+            }
+        }
+        Map<String, Double> saved = data.get(entity);
+        Health health = saved == null ? new Health() : new Health(saved);
+        if (!entity.level().isClientSide()) {
+            LIVE.put(entity, health);
+        }
+        return health;
+    }
+
+    public static void send(LivingEntity entity) {
+        Map<String, Double> now = health(entity).save();
+        if (!now.equals(data.get(entity))) {
+            data.set(entity, now);
+        }
+    }
+
+    /** Whether this body is hurt, hungry and treated at all. */
+    public static boolean counts(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            return !player.hasInfiniteMaterials() && !player.isSpectator() && entity.level().getDifficulty() != Difficulty.PEACEFUL;
+        }
+        return OiConfig.mobs.get() && entity.getType().builtInRegistryHolder().is(HAS_LIMBS);
+    }
+
+    private static boolean limbs(LivingEntity entity) {
+        return OiConfig.limbs.get() && counts(entity);
+    }
+
+    // ---- damage ----
+
+    private static void hurt(LivingDamageEvent.Pre event) {
+        LivingEntity entity = event.getEntity();
+        DamageSource source = event.getSource();
+        if (own || !(entity.level() instanceof ServerLevel) || !counts(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
+        float damage = event.getNewDamage();
+        float absorbed = Math.min(entity.getAbsorptionAmount(), damage);
+        double real = damage - absorbed;
+        if (real <= 0) {
+            return;
+        }
+        Health health = health(entity);
+        double max = entity.getMaxHealth();
+        boolean limbs = OiConfig.limbs.get();
+        Part part = null;
+        Injuries.Cause cause = null;
+        Entity direct = source.getDirectEntity();
+        java.util.function.DoubleSupplier random = () -> entity.getRandom().nextDouble();
+        if (source.is(DamageTypeTags.IS_FALL)) {
+            cause = Injuries.Cause.FALL;
+            part = random.getAsDouble() < .5 ? Part.LEFT_LEG : Part.RIGHT_LEG;
+            if (limbs) {
+                health.damage(Part.LEFT_LEG, real / 2, max);
+                health.damage(Part.RIGHT_LEG, real / 2, max);
+            }
+        } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            cause = Injuries.Cause.EXPLOSION;
+            part = Part.values()[entity.getRandom().nextInt(Part.values().length)];
+            if (limbs) {
+                health.spread(real, max);
+            }
+        } else if (direct instanceof Projectile) {
+            cause = Injuries.Cause.HIT;
+            part = Injuries.byHeight((direct.getY() - entity.getY()) / entity.getBbHeight(), random);
+            if (limbs) {
+                health.damage(part, real, max);
+            }
+        } else if (direct instanceof LivingEntity attacker) {
+            cause = Injuries.Cause.HIT;
+            part = Injuries.melee(attacker.getBbHeight() < 1, random);
+            if (limbs) {
+                health.damage(part, real, max);
+            }
+        } else if (limbs) {
+            health.spread(real, max);
+        }
+        if (cause != null && OiConfig.injuries.get()) {
+            Injuries.roll(health, cause, part, real, OiConfig.chance.get(), random);
+        }
+        if (limbs) {
+            // the game's health follows the head and chest
+            float loss = health.dead() ? entity.getHealth() + 1000 : (float) Math.max(0, entity.getHealth() - health.vital() * max);
+            event.setNewDamage(absorbed + loss);
+        }
+        send(entity);
+    }
+
+    private static void healed(LivingHealEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide() || !limbs(entity)) {
+            return;
+        }
+        Health health = health(entity);
+        health.heal(event.getAmount(), entity.getMaxHealth());
+        event.setAmount((float) Math.max(0, health.vital() * entity.getMaxHealth() - entity.getHealth()));
+        send(entity);
+    }
+
+    // ---- items ----
+
+    static void take(Player player, String name) {
+        ItemSpec spec = Specs.get(name);
+        Health health = health(player);
+        if (spec.food()) {
+            int nutrition = (int) spec.get("nutrition");
+            if (nutrition > 0) {
+                player.getFoodData().eat(new FoodProperties(nutrition, (float) spec.get("saturation"), true));
+            }
+        }
+        health.use(name, spec, player.getMaxHealth());
+        spec.clears().forEach(id -> effect(id).ifPresent(player::removeEffect));
+        if (limbs(player)) {
+            player.setHealth((float) Math.max(1, health.vital() * player.getMaxHealth()));
+        }
+        send(player);
+    }
+
+    private static java.util.Optional<net.minecraft.core.Holder.Reference<MobEffect>> effect(String id) {
+        return BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse(id));
+    }
+
+    private static void ate(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer player && !(event.getItem().getItem() instanceof OiItem) && OiConfig.needs.get() && counts(player)) {
+            double[] gain = OtherFood.of(event.getItem());
+            if (gain != null) {
+                Health health = health(player);
+                health.energy(gain[0]);
+                health.hydration(gain[1]);
+                send(player);
+            }
+        }
+    }
+
+    // ---- time ----
+
+    static void tick(MinecraftServer server) {
+        server.getPlayerList().getPlayers().forEach(Medical::tick);
+        ENEMIES.removeIf(entity -> entity.isRemoved() || !entity.isAlive());
+        ENEMIES.forEach(Medical::tick);
+    }
+
+    private static void tick(LivingEntity entity) {
+        if (!entity.isAlive()) {
+            return;
+        }
+        if (!counts(entity)) {
+            condition(entity, null);
+            return;
+        }
+        Health health = health(entity);
+        double max = entity.getMaxHealth();
+        boolean limbs = OiConfig.limbs.get();
+        boolean player = entity instanceof Player;
+        if (limbs) {
+            // whatever changed the health without saying so
+            double expected = health.vital() * max;
+            if (entity.getHealth() > expected + .01) {
+                health.heal(entity.getHealth() - expected, max);
+                entity.setHealth((float) (health.vital() * max));
+            } else if (entity.getHealth() < expected - .01) {
+                health.spread(expected - entity.getHealth(), max);
+                entity.setHealth((float) (health.vital() * max));
+            }
+        }
+        boolean needs = player && OiConfig.needs.get();
+        Map<String, Double> before = Map.of("e", health.energy(), "h", health.hydration());
+        Health.Toll toll = health.tick(Specs::get, max, entity.isSprinting(), needs);
+        if (needs) {
+            double extra = OiConfig.drain.get() - 1;
+            health.energy((health.energy() - before.get("e")) * extra);
+            health.hydration((health.hydration() - before.get("h")) * extra);
+        }
+        if (player) {
+            regenerate((Player) entity, health, max);
+            keepImmune(entity, health);
+        }
+        double harm = toll.spread() + toll.parts().values().stream().mapToDouble(d -> d).sum();
+        if (limbs) {
+            toll.parts().forEach((part, amount) -> health.damage(part, amount, max));
+            if (toll.spread() > 0) {
+                health.spread(toll.spread(), max);
+            }
+        }
+        if (harm > 0 && entity.level() instanceof ServerLevel level) {
+            float loss = limbs ? (float) Math.max(0, entity.getHealth() - health.vital() * max) : (float) harm;
+            if (health.dead() || loss >= entity.getHealth()) {
+                own = true;
+                entity.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
+                own = false;
+            } else if (loss > 0) {
+                entity.setHealth(entity.getHealth() - loss);
+            }
+        }
+        condition(entity, health);
+        if (entity.tickCount % 10 == 0 || harm > 0) {
+            send(entity);
+        }
+    }
+
+    /** Limbs heal at the game's own pace even when head and chest are whole, where the game itself would not heal. */
+    private static void regenerate(Player player, Health health, double max) {
+        if (!OiConfig.limbs.get() || player.getHealth() < max || health.unhurt()) {
+            return;
+        }
+        MobEffectInstance effect = player.getEffect(MobEffects.REGENERATION);
+        if (effect != null && player.tickCount % Math.max(1, 50 >> effect.getAmplifier()) == 0) {
+            health.heal(1, max);
+        }
+        if (player.tickCount % 80 == 0 && player.getFoodData().getFoodLevel() >= 18) {
+            health.heal(1, max);
+            player.causeFoodExhaustion(6);
+        }
+    }
+
+    private static void keepImmune(LivingEntity entity, Health health) {
+        for (String name : Specs.names()) {
+            if (health.get("on." + name) > 0) {
+                ItemSpec spec = Specs.get(name);
+                spec.immune().forEach(id -> effect(id).ifPresent(entity::removeEffect));
+            }
+        }
+    }
+
+    // ---- what injuries do to movement ----
+
+    private static void condition(LivingEntity entity, Health health) {
+        double speed = 0;
+        double arms = 0;
+        if (health != null) {
+            if (health.legsBad()) {
+                speed -= .4;
+                if (entity.isSprinting()) {
+                    entity.setSprinting(false);
+                }
+            } else if (health.get("splinted") > 0) {
+                speed -= .15;
+            }
+            for (String name : Specs.names()) {
+                if (health.get("on." + name) > 0 && Specs.get(name).get("speed") > 0) {
+                    speed += Specs.get(name).get("speed") - 1;
+                }
+            }
+            arms = 1 / health.useFactor() - 1;
+        }
+        modify(entity, Attributes.MOVEMENT_SPEED, speed);
+        modify(entity, Attributes.ATTACK_SPEED, arms);
+        modify(entity, Attributes.BLOCK_BREAK_SPEED, arms);
+    }
+
+    private static void modify(LivingEntity entity, net.minecraft.core.Holder<Attribute> attribute, double factor) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        if (factor == 0) {
+            instance.removeModifier(Ids.id("injury"));
+        } else {
+            AttributeModifier old = instance.getModifier(Ids.id("injury"));
+            if (old == null || old.amount() != factor) {
+                instance.addOrUpdateTransientModifier(new AttributeModifier(Ids.id("injury"), factor, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+        }
+    }
+
+    static void respawn(ServerPlayer player) {
+        LIVE.remove(player);
+    }
+
+}

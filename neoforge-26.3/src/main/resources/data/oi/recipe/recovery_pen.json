@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:glistering_melon_slice",
+    "minecraft:ghast_tear"
+  ],
+  "result": {
+    "id": "oi:recovery_pen",
+    "count": 1
+  }
+}

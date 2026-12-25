@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:string",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "oi:clotting_gauze",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:sugar",
+    "minecraft:poppy",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "oi:strong_painkillers",
+    "count": 1
+  }
+}

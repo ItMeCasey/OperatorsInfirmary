@@ -1,0 +1,81 @@
+package com.itmecasey.oi.health;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class HealthTest {
+    @Test
+    void damageWithNoPlaceKillsAfterAsMuchAsVanilla() {
+        Health health = new Health();
+        health.spread(19, 20);
+        assertFalse(health.dead());
+        health.spread(1, 20);
+        assertTrue(health.dead());
+    }
+
+    @Test
+    void headIsSmallAndALimbSpills() {
+        Health health = new Health();
+        health.damage(Part.HEAD, 7, 20);
+        assertTrue(health.dead());
+        health = new Health();
+        health.damage(Part.LEFT_LEG, 20, 20);
+        assertTrue(health.destroyed(Part.LEFT_LEG));
+        assertTrue(health.lost(Part.CHEST) > 0);
+        assertFalse(health.dead());
+    }
+
+    @Test
+    void healingSkipsDestroyedLimbsUntilSurgery() {
+        Health health = new Health();
+        health.damage(Part.LEFT_ARM, 12, 20);
+        health.heal(100, 20);
+        assertTrue(health.destroyed(Part.LEFT_ARM));
+        assertTrue(health.restore(20));
+        assertFalse(health.destroyed(Part.LEFT_ARM));
+        health.heal(100, 20);
+        assertTrue(health.unhurt());
+    }
+
+    @Test
+    void lightBleedingStopsByItselfAndASecondStateIsTheSame() {
+        Health health = new Health();
+        health.bleed(Part.CHEST, Health.LIGHT);
+        double taken = 0;
+        for (int i = 0; i < Health.LIGHT_TICKS; i++) {
+            taken += health.tick(id -> null, 20, false, false).parts().getOrDefault(Part.CHEST, 0.0);
+        }
+        assertEquals(10, taken);
+        assertEquals(0, health.bleeding(Part.CHEST));
+        health.fracture(Part.LEFT_LEG);
+        assertTrue(new Health(health.save()).broken(Part.LEFT_LEG));
+        assertTrue(health.pain());
+    }
+
+    @Test
+    void aPenHasItsPriceLater() {
+        ItemSpec pen = new ItemSpec("pen", Map.of("painless", 100.0), Set.of(), false, Set.of(), Set.of(), Map.of("delay", 10.0, "lasts", 10.0, "hydration", -20.0), "");
+        Health health = new Health();
+        health.use("pen", pen, 20);
+        for (int i = 0; i < 40; i++) {
+            health.tick(id -> pen, 20, false, false);
+        }
+        assertEquals(80, health.hydration(), 1e-6);
+    }
+
+    @Test
+    void anEmptyBodyLosesHealth() {
+        Health health = new Health();
+        health.energy(-100);
+        double taken = 0;
+        for (int i = 0; i < 400; i++) {
+            taken += health.tick(id -> null, 20, false, true).spread();
+        }
+        assertEquals(2, taken);
+    }
+}

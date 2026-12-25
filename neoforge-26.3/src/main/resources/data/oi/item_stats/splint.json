@@ -1,0 +1,12 @@
+{
+  "kind": "splint",
+  "use_ticks": 120,
+  "uses": 1,
+  "stack": 4,
+  "weight": 0.25,
+  "fixes": [
+    "fracture"
+  ],
+  "walk_ticks": 1200,
+  "walk_speed": 0.85
+}

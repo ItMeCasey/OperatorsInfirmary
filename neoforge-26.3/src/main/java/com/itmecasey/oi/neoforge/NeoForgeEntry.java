@@ -1,11 +1,26 @@
 package com.itmecasey.oi.neoforge;
 
+import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
+import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
 import com.itmecasey.oi.ModInfo;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.common.Mod;
 
 @Mod(ModInfo.ID)
 public final class NeoForgeEntry {
     public NeoForgeEntry() {
+        OiConfig.register();
+        Content.register();
+        Medical.register();
+        for (var chest : Specs.read("/oi_chests.json").getAsJsonArray()) {
+            // the config is not loaded yet; the tables stay added and a pack turns them off by datapack
+            BarelyCoreLoot.addTable(Identifier.withDefaultNamespace("chests/" + chest.getAsString()), Ids.id("extra/" + chest.getAsString()));
+        }
+        BarelyCoreEvents.reloadListener(Ids.id("item_stats"), new Specs());
+        BarelyCoreEvents.serverTick(Medical::tick);
+        BarelyCoreEvents.serverStopping(server -> Medical.clear());
+        BarelyCoreEvents.playerRespawn((player, alive) -> Medical.respawn(player));
+        BarelyCoreEvents.commands((dispatcher, context) -> OiCommands.register(dispatcher));
         if (System.getenv("MOD_SELFTEST") != null) {
             try {
                 Class.forName("com.itmecasey.oi.neoforge.dev.SelfTest").getMethod("install").invoke(null);

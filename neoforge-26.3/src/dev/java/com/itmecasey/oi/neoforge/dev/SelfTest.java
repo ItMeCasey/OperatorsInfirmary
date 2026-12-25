@@ -1,6 +1,16 @@
 package com.itmecasey.oi.neoforge.dev;
 
 import com.itmecasey.oi.ModInfo;
+import com.itmecasey.oi.health.Health;
+import com.itmecasey.oi.health.Part;
+import com.itmecasey.oi.neoforge.Content;
+import com.itmecasey.oi.neoforge.Ids;
+import com.itmecasey.oi.neoforge.Medical;
+import com.itmecasey.oi.neoforge.Specs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import net.minecraft.server.MinecraftServer;
 
@@ -26,6 +36,17 @@ public final class SelfTest {
         failures = 0;
         try {
             check("server started with " + ModInfo.ID + " loaded", server.overworld() != null);
+            check("58 items are registered", Content.ITEMS.size() == 58);
+            check("every item has a recipe", Content.ITEMS.keySet().stream().allMatch(name -> server.getRecipeManager()
+                    .byKey(ResourceKey.create(Registries.RECIPE, Ids.id(name))).isPresent()));
+            check("every chest table loads", Specs.read("/oi_chests.json").getAsJsonArray().asList().stream().allMatch(chest -> server.reloadableRegistries()
+                    .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Ids.id("extra/" + chest.getAsString()))) != net.minecraft.world.level.storage.loot.LootTable.EMPTY));
+            var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(server.overworld(), EntitySpawnReason.COMMAND);
+            check("a zombie has no body parts", !Medical.counts(zombie));
+            Health health = Medical.health(zombie);
+            health.fracture(Part.LEFT_LEG);
+            Medical.send(zombie);
+            check("a body is saved on the entity", new Health(health.save()).broken(Part.LEFT_LEG));
         } catch (Throwable t) {
             t.printStackTrace();
             check("self test threw " + t, false);

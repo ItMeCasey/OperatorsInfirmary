@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:sugar",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "oi:adrenaline_pen",
+    "count": 1
+  }
+}

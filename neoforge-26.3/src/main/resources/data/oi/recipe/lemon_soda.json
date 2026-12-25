@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:sugar",
+    "minecraft:dandelion",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "oi:lemon_soda",
+    "count": 2
+  }
+}

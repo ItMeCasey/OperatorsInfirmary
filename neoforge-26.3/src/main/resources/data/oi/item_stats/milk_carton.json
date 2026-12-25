@@ -1,0 +1,14 @@
+{
+  "kind": "drink",
+  "use_ticks": 50,
+  "uses": 1,
+  "stack": 8,
+  "weight": 0.5,
+  "energy": 16,
+  "hydration": 34,
+  "nutrition": 3,
+  "saturation": 2.4,
+  "clears": [
+    "minecraft:poison"
+  ]
+}

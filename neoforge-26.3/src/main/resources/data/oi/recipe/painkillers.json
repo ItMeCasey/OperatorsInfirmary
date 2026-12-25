@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:sugar",
+    "minecraft:dandelion"
+  ],
+  "result": {
+    "id": "oi:painkillers",
+    "count": 1
+  }
+}

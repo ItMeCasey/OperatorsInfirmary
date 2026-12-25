@@ -1,0 +1,11 @@
+{
+  "kind": "food",
+  "use_ticks": 32,
+  "uses": 1,
+  "stack": 16,
+  "weight": 0.06,
+  "energy": 20,
+  "hydration": -5,
+  "nutrition": 5,
+  "saturation": 5.0
+}

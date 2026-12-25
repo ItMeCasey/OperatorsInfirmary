@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:glass_pane",
+    "minecraft:redstone",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "oi:clotting_pen",
+    "count": 1
+  }
+}

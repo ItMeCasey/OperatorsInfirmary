@@ -1,0 +1,89 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "oi:adrenaline_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:antidote_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:bandage",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:clotting_gauze",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:clotting_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:focus_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:morphine_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:painkillers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:pressure_bandage",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:recovery_pen",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:salve",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:splint",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:splint_kit",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:strong_painkillers",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "oi:surgery_kit",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
