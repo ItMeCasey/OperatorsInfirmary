@@ -3,6 +3,7 @@ package com.itmecasey.oi.neoforge;
 import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.barelycore.api.loot.BarelyCoreLoot;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.oi.ModInfo;
 import com.itmecasey.oi.neoforge.script.OiApi;
 import com.itmecasey.oi.script.KubeJsBridge;
@@ -22,6 +23,8 @@ public final class NeoForgeEntry {
             BarelyCoreLoot.addTable(Identifier.withDefaultNamespace("chests/" + chest.getAsString()), Ids.id("extra/" + chest.getAsString()));
         }
         BarelyCoreEvents.reloadListener(Ids.id("item_stats"), new Specs());
+        BarelyCorePayloads.playToClient(SpecsPayload.TYPE, SpecsPayload.CODEC, (payload, player) -> Specs.use(payload.files()));
+        BarelyCoreEvents.datapackSync(player -> BarelyCorePayloads.sendToPlayer(player, Specs.payload()));
         BarelyCoreEvents.serverTick(Medical::tick);
         BarelyCoreEvents.serverStopping(server -> Medical.clear());
         BarelyCoreEvents.playerRespawn((player, alive) -> Medical.respawn(player));

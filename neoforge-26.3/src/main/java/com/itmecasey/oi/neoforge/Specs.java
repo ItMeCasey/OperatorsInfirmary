@@ -27,6 +27,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public final class Specs extends SimpleJsonResourceReloadListener<JsonElement> {
     private static final Map<String, ItemSpec> BUILT_IN = new LinkedHashMap<>();
     private static Map<String, ItemSpec> loaded = Map.of();
+    private static Map<String, String> files = Map.of();
 
     Specs() {
         super(ExtraCodecs.JSON, FileToIdConverter.json("item_stats"));
@@ -80,14 +81,25 @@ public final class Specs extends SimpleJsonResourceReloadListener<JsonElement> {
         return out;
     }
 
-    @Override
-    protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+    static SpecsPayload payload() {
+        return new SpecsPayload(files);
+    }
+
+    static void use(Map<String, String> sent) {
         Map<String, ItemSpec> next = new HashMap<>();
-        files.forEach((id, json) -> {
+        sent.forEach((name, text) -> next.put(name, parse(JsonParser.parseString(text).getAsJsonObject())));
+        loaded = next;
+    }
+
+    @Override
+    protected void apply(Map<Identifier, JsonElement> found, ResourceManager manager, ProfilerFiller profiler) {
+        Map<String, String> ours = new HashMap<>();
+        found.forEach((id, json) -> {
             if (id.getNamespace().equals("oi")) {
-                next.put(id.getPath(), parse(json.getAsJsonObject()));
+                ours.put(id.getPath(), json.toString());
             }
         });
-        loaded = next;
+        files = ours;
+        use(ours);
     }
 }
