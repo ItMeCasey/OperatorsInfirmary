@@ -35,7 +35,7 @@ public final class NeoForgeEntry {
         });
         KubeJsBridge.install(BarelyCoreMods.gameDir());
         BarelyCoreEvents.serverStarted(OiApi::server);
-        BarelyCoreEvents.serverStarted(server -> Medical.connect());
+        BarelyCoreEvents.serverStarted(server -> ArmoryLink.connect());
         BarelyCoreEvents.serverStopping(server -> OiApi.server(null));
         BarelyCoreEvents.commands((dispatcher, context) -> OiCommands.register(dispatcher));
         // OI_SELFTEST runs ours alone beside other mods of ours, whose release jars stop on MOD_SELFTEST

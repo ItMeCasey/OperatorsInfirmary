@@ -30,6 +30,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -49,12 +50,6 @@ public final class Medical {
     private static BarelyCoreEntities.Data<Map<String, Double>> data;
     private static final Map<LivingEntity, Health> LIVE = new WeakHashMap<>();
     private static final List<LivingEntity> ENEMIES = new ArrayList<>();
-    /** Bullets hurt before Armory says where they landed; this holds them for the moment between. */
-    private static final Map<LivingEntity, Shot> SHOTS = new HashMap<>();
-
-    private record Shot(double damage, DamageSource source) {
-    }
-
     /** Set while the mod's own bleeding or hunger hurts, so that it is not placed on the body a second time. */
     private static boolean own;
 
@@ -80,7 +75,6 @@ public final class Medical {
     static void clear() {
         LIVE.clear();
         ENEMIES.clear();
-        SHOTS.clear();
     }
 
     /** The body of anything; on the client, what the server last sent. */
@@ -132,12 +126,6 @@ public final class Medical {
         if (real <= 0) {
             return;
         }
-        if (ArmoryLink.active() && source.typeHolder().unwrapKey().map(key -> key.identifier().toString().equals("oa:bullet")).orElse(false)) {
-            // never fatal yet: where it landed decides that, a moment from now
-            SHOTS.put(entity, new Shot(real, source));
-            event.setNewDamage(absorbed + (float) Math.min(real, Math.max(0, entity.getHealth() - .5)));
-            return;
-        }
         Health health = health(entity);
         Map<String, Double> before = health.save();
         double max = entity.getMaxHealth();
@@ -146,7 +134,21 @@ public final class Medical {
         Injuries.Cause cause = null;
         Entity direct = source.getDirectEntity();
         java.util.function.DoubleSupplier random = () -> entity.getRandom().nextDouble();
-        if (source.is(DamageTypeTags.IS_FALL)) {
+        ArmoryLink.Hit bullet = ArmoryLink.current(entity);
+        if (bullet != null) {
+            part = switch (bullet.part()) {
+                case "head" -> Part.HEAD;
+                case "stomach" -> Part.STOMACH;
+                case "arms" -> random.getAsDouble() < .5 ? Part.LEFT_ARM : Part.RIGHT_ARM;
+                case "legs" -> random.getAsDouble() < .5 ? Part.LEFT_LEG : Part.RIGHT_LEG;
+                default -> Part.CHEST;
+            };
+            // a plate that stops a bullet leaves a bruise, not a wound
+            cause = bullet.through() ? Injuries.Cause.HIT : null;
+            if (limbs) {
+                health.damage(part, real, max);
+            }
+        } else if (source.is(DamageTypeTags.IS_FALL)) {
             cause = Injuries.Cause.FALL;
             part = random.getAsDouble() < .5 ? Part.LEFT_LEG : Part.RIGHT_LEG;
             if (limbs) {
@@ -190,59 +192,12 @@ public final class Medical {
         send(entity);
     }
 
-    /** Armory's word on where a bullet landed. */
-    private static void shot(ArmoryLink.Hit hit) {
-        Shot shot = SHOTS.remove(hit.target());
-        if (shot == null) {
-            return;
-        }
-        LivingEntity entity = hit.target();
-        boolean left = entity.getRandom().nextBoolean();
-        Part part = switch (hit.part()) {
-            case "head" -> Part.HEAD;
-            case "stomach" -> Part.STOMACH;
-            case "arms" -> left ? Part.LEFT_ARM : Part.RIGHT_ARM;
-            case "legs" -> left ? Part.LEFT_LEG : Part.RIGHT_LEG;
-            default -> Part.CHEST;
-        };
-        land(entity, shot, part, hit.through());
-    }
-
-    private static void land(LivingEntity entity, Shot shot, Part part, boolean through) {
-        if (!entity.isAlive()) {
-            return;
-        }
-        Health health = health(entity);
-        Map<String, Double> before = health.save();
-        double max = entity.getMaxHealth();
-        health.damage(part, shot.damage(), max);
-        // a plate that stops a bullet leaves a bruise, not a wound
-        if (OiConfig.injuries.get() && through) {
-            Injuries.roll(health, Injuries.Cause.HIT, part, shot.damage(), OiConfig.chance.get(), () -> entity.getRandom().nextDouble());
-        }
-        announce(entity, health, before);
-        send(entity);
-        if (health.dead()) {
-            if (entity.level() instanceof ServerLevel level) {
-                own = true;
-                entity.hurtServer(level, shot.source(), Float.MAX_VALUE);
-                own = false;
-            }
-        } else {
-            entity.setHealth((float) (health.vital() * max));
-        }
-    }
-
     /** Sends Armory what the body does to stamina and aim, for a little longer than until the next time. */
     private static void steady(ServerPlayer player, Health health) {
         Health.Aim aim = health.aim(Specs::get);
         if (!aim.none()) {
             ArmoryLink.affect(player, (float) aim.legs(), (float) aim.arms(), (float) aim.back(), (float) aim.sway(), 25);
         }
-    }
-
-    static void connect() {
-        ArmoryLink.connect(Medical::shot);
     }
 
     /** Tells scripts what a hit did; a listener that cancels takes it back. */
@@ -365,12 +320,6 @@ public final class Medical {
     // ---- time ----
 
     static void tick(MinecraftServer server) {
-        // a bullet Armory said nothing about lands in the chest
-        if (!SHOTS.isEmpty()) {
-            Map<LivingEntity, Shot> left = Map.copyOf(SHOTS);
-            SHOTS.clear();
-            left.forEach((entity, shot) -> land(entity, shot, Part.CHEST, true));
-        }
         server.getPlayerList().getPlayers().forEach(Medical::tick);
         ENEMIES.removeIf(entity -> entity.isRemoved() || !entity.isAlive());
         List.copyOf(ENEMIES).forEach(Medical::tick);
@@ -433,6 +382,8 @@ public final class Medical {
         condition(entity, health);
         if (entity instanceof ServerPlayer server && entity.tickCount % 10 == 0 && ArmoryLink.active()) {
             steady(server, health);
+        } else if (entity instanceof Mob mob && entity.tickCount % 10 == 0 && ArmoryLink.active() && health.armsBad()) {
+            ArmoryLink.affect(mob, 2, .3F, 25);
         }
         if (entity.tickCount % 10 == 0 || harm > 0) {
             send(entity);

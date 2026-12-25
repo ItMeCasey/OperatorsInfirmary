@@ -230,6 +230,12 @@ public final class Tour {
         then(40, () -> Minecraft.getInstance().player.respawn());
         log(40, "after respawn");
         command(1, "tp @s 0.5 " + g + " 0.5 0 5");
+        if ("kill".equals(MODE)) {
+            STEPS.clear();
+            kill();
+            finish();
+            return;
+        }
         if (net.neoforged.fml.ModList.get().isLoaded("ot")) {
             command(10, "effect give @s minecraft:resistance 60 1 true");
             command(1, "summon ot:stray 0.5 " + g + " 8");
@@ -255,5 +261,31 @@ public final class Tour {
             viewOther("jei");
         }
         finish();
+    }
+
+    /** One rifle shot that kills a weakened Stray, for Armory's kill marker. */
+    private static void kill() {
+        command(1, "tp @s 0.5 " + g + " 0.5 0 4");
+        command(5, "summon ot:stray 0.5 " + g + " 6.5 {NoAI:1b}");
+        command(5, "damage @e[type=ot:stray,limit=1] 17 minecraft:magic");
+        then(5, () -> onServer(player -> {
+            try {
+                Object builds = Class.forName("com.itmecasey.oa.gun.GunParts").getMethod("builds").invoke(null);
+                var build = (java.util.Map.Entry<?, ?>) ((java.util.Map<?, ?>) builds).entrySet().iterator().next();
+                for (var method : Class.forName("com.itmecasey.oa.GunItem").getMethods()) {
+                    if (method.getName().equals("loaded") && method.getParameterCount() == 1) {
+                        player.getInventory().setItem(player.getInventory().getSelectedSlot(), (ItemStack) method.invoke(null, build.getValue()));
+                        System.out.println("OI-TOUR holding " + build.getKey());
+                    }
+                }
+            } catch (ReflectiveOperationException e) {
+                System.out.println("OI-TOUR no gun " + e);
+            }
+        }));
+        then(60, () -> Minecraft.getInstance().options.keyAttack.setDown(true));
+        then(2, () -> Minecraft.getInstance().options.keyAttack.setDown(false));
+        shot(4, "kill_marker");
+        then(20, () -> onServer(player -> System.out.println("OI-TOUR strays alive: "
+                + player.level().getEntities(player, player.getBoundingBox().inflate(40), e -> e.isAlive() && e.getType().toString().contains("stray")).size())));
     }
 }
