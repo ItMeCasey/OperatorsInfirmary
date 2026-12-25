@@ -47,19 +47,25 @@ public final class Injuries {
 
     /** Rolls the injuries of a hit of {@code damage} half hearts on a part. {@code factor} scales every chance. */
     public static void roll(Health health, Cause cause, Part part, double damage, double factor, DoubleSupplier random) {
+        boolean breaks = Tuning.fractures.getAsBoolean();
+        boolean bleeds = Tuning.bleeding.getAsBoolean();
         if (cause == Cause.FALL) {
-            if (damage >= 4 && random.getAsDouble() < .15 * (damage - 3) * factor) {
+            double least = Tuning.fallFractureMinDamage.getAsDouble();
+            if (breaks && damage >= least && random.getAsDouble() < Tuning.fallFractureChance.getAsDouble() * (damage - least + 1) * factor) {
                 health.fracture(part);
             }
             return;
         }
-        if (cause == Cause.HIT && damage >= 2 && random.getAsDouble() < Math.min(.6, .08 * damage) * factor) {
+        if (bleeds && cause == Cause.HIT && damage >= Tuning.bleedMinDamage.getAsDouble()
+                && random.getAsDouble() < Math.min(Tuning.bleedChanceLimit.getAsDouble(), Tuning.bleedChance.getAsDouble() * damage) * factor) {
             health.bleed(part, Health.LIGHT);
         }
-        if (damage >= 6 && random.getAsDouble() < Math.min(.4, .05 * (damage - 5)) * factor) {
+        double heavy = Tuning.heavyBleedMinDamage.getAsDouble();
+        if (bleeds && damage >= heavy
+                && random.getAsDouble() < Math.min(Tuning.heavyBleedChanceLimit.getAsDouble(), Tuning.heavyBleedChance.getAsDouble() * (damage - heavy + 1)) * factor) {
             health.bleed(part, Health.HEAVY);
         }
-        if (damage >= 8 && random.getAsDouble() < .25 * factor) {
+        if (breaks && damage >= Tuning.fractureMinDamage.getAsDouble() && random.getAsDouble() < Tuning.fractureChance.getAsDouble() * factor) {
             health.fracture(part);
         }
     }

@@ -2,12 +2,17 @@ package com.itmecasey.oi.health;
 
 /** The seven parts of a body, each with its health as a share of the whole body's maximum. */
 public enum Part {
-    HEAD(.35), CHEST(.85), STOMACH(.70), LEFT_ARM(.60), RIGHT_ARM(.60), LEFT_LEG(.65), RIGHT_LEG(.65);
+    HEAD, CHEST, STOMACH, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG;
 
-    public final double share;
-
-    Part(double share) {
-        this.share = share;
+    /** This part's health as a share of the whole body's maximum. */
+    public double share() {
+        return switch (this) {
+            case HEAD -> Tuning.headHealth.getAsDouble();
+            case CHEST -> Tuning.chestHealth.getAsDouble();
+            case STOMACH -> Tuning.stomachHealth.getAsDouble();
+            case LEFT_ARM, RIGHT_ARM -> Tuning.armHealth.getAsDouble();
+            case LEFT_LEG, RIGHT_LEG -> Tuning.legHealth.getAsDouble();
+        };
     }
 
     /** Death when one of these is at zero. */

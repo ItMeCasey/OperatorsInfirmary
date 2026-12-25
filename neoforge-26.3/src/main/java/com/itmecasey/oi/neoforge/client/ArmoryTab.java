@@ -38,7 +38,7 @@ final class ArmoryTab {
             InvocationHandler handler = (proxy, method, args) -> switch (method.getName()) {
                 case "visible" -> {
                     LocalPlayer player = Minecraft.getInstance().player;
-                    yield player != null && Medical.counts(player);
+                    yield player != null && Medical.counts(player) && com.itmecasey.oi.neoforge.OiConfig.healthTabOnArmory.get();
                 }
                 case "shown" -> {
                     HealthTab.shown();

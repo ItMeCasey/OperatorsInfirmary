@@ -18,6 +18,30 @@ public record ItemSpec(String kind, Map<String, Double> numbers, Set<String> sto
         return new ItemSpec(kind, more, stops, fixes, clears, immune, after, refill);
     }
 
+    /** The item with the settings' factors on it; itself when they are all 1. */
+    public ItemSpec tuned() {
+        double heal = Tuning.healingAmount.getAsDouble();
+        double slow = Tuning.healingDuration.getAsDouble();
+        double use = Tuning.useTime.getAsDouble();
+        double painless = Tuning.painkillerDuration.getAsDouble();
+        double lasts = Tuning.effectDuration.getAsDouble();
+        double after = Tuning.afterEffectStrength.getAsDouble();
+        double energy = Tuning.itemEnergy.getAsDouble();
+        double water = Tuning.itemHydration.getAsDouble();
+        if (heal == 1 && slow == 1 && use == 1 && painless == 1 && lasts == 1 && after == 1 && energy == 1 && water == 1) {
+            return this;
+        }
+        Map<String, Double> mine = scale(numbers, Map.of("heal", heal, "heal_ticks", slow, "use_ticks", use, "painless", painless,
+                "lasts", lasts, "energy", energy, "hydration", water));
+        return new ItemSpec(kind, mine, stops, fixes, clears, immune, scale(this.after, Map.of("energy", after, "hydration", after, "health_max", after)), refill);
+    }
+
+    private static Map<String, Double> scale(Map<String, Double> numbers, Map<String, Double> factors) {
+        Map<String, Double> result = new HashMap<>(numbers);
+        factors.forEach((key, factor) -> result.computeIfPresent(key, (k, value) -> value * factor));
+        return result;
+    }
+
     public double get(String key) {
         return numbers.getOrDefault(key, 0.0);
     }

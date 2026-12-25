@@ -1,5 +1,6 @@
 package com.itmecasey.oi.neoforge;
 
+import com.itmecasey.oi.health.Tuning;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -15,6 +16,7 @@ record OutsideRaid() implements LootItemCondition {
 
     @Override
     public boolean test(LootContext context) {
-        return !RaidLink.raid(context.getLevel().getServer());
+        return Tuning.itemsInChests.getAsBoolean()
+                && !(Tuning.noChestItemsInRaidWorlds.getAsBoolean() && RaidLink.raid(context.getLevel().getServer()));
     }
 }

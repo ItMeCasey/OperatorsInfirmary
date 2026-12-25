@@ -5,6 +5,7 @@ import com.itmecasey.oi.health.Health;
 import com.itmecasey.oi.health.Injuries;
 import com.itmecasey.oi.health.ItemSpec;
 import com.itmecasey.oi.health.Part;
+import com.itmecasey.oi.health.Tuning;
 import com.itmecasey.oi.script.ScriptEvents;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -134,7 +135,7 @@ public final class Medical {
         Injuries.Cause cause = null;
         Entity direct = source.getDirectEntity();
         java.util.function.DoubleSupplier random = () -> entity.getRandom().nextDouble();
-        ArmoryLink.Hit bullet = ArmoryLink.current(entity);
+        ArmoryLink.Hit bullet = Tuning.armoryHitZones.getAsBoolean() ? ArmoryLink.current(entity) : null;
         if (bullet != null) {
             part = switch (bullet.part()) {
                 case "head" -> Part.HEAD;
@@ -219,7 +220,7 @@ public final class Medical {
             }
             String lost = "lost." + part.key();
             if (health.destroyed(part) && before.getOrDefault(lost, 0.0) < 1 && !ScriptEvents.fire("partDestroyed", "player", name, "part", part.key())) {
-                health.set(lost, 1 - 1 / (player.getMaxHealth() * part.share));
+                health.set(lost, 1 - 1 / (player.getMaxHealth() * part.share()));
             }
         }
     }
@@ -296,9 +297,9 @@ public final class Medical {
             }
         }
         int injuries = health.injuries();
-        health.use(name, player instanceof ServerPlayer server ? spec.stronger(TheaterLink.bonus(server, TheaterLink.PHARMACY)) : spec,
+        health.use(name, player instanceof ServerPlayer server ? spec.stronger(skill(server, TheaterLink.PHARMACY)) : spec,
                 player.getMaxHealth(), at);
-        if (player instanceof ServerPlayer server && !spec.food()) {
+        if (player instanceof ServerPlayer server && !spec.food() && Tuning.statistics.getAsBoolean()) {
             TheaterLink.stat(server, "medicine.used", 1);
             TheaterLink.stat(server, "injuries.treated", injuries - health.injuries());
         }
@@ -320,11 +321,15 @@ public final class Medical {
             double[] gain = OtherFood.of(event.getItem());
             if (gain != null) {
                 Health health = health(player);
-                health.energy(gain[0]);
-                health.hydration(gain[1]);
+                health.energy(gain[0] * Tuning.otherFoodEnergy.getAsDouble());
+                health.hydration(gain[1] * Tuning.otherFoodHydration.getAsDouble());
                 send(player);
             }
         }
+    }
+
+    private static double skill(ServerPlayer player, String effect) {
+        return Tuning.skills.getAsBoolean() ? TheaterLink.bonus(player, effect) : 0;
     }
 
     // ---- time ----
@@ -391,12 +396,12 @@ public final class Medical {
         }
         condition(entity, health);
         if (entity instanceof ServerPlayer server && entity.tickCount % 20 == 0) {
-            health.treatmentSkill(TheaterLink.bonus(server, TheaterLink.SURGERY));
+            health.treatmentSkill(skill(server, TheaterLink.SURGERY));
         }
-        if (entity instanceof ServerPlayer server && entity.tickCount % 10 == 0 && ArmoryLink.active()) {
+        if (entity instanceof ServerPlayer server && entity.tickCount % 10 == 0 && ArmoryLink.active() && Tuning.armoryStamina.getAsBoolean()) {
             steady(server, health);
         } else if (entity instanceof Mob mob && entity.tickCount % 10 == 0 && ArmoryLink.active() && health.armsBad()) {
-            ArmoryLink.affect(mob, 2, .3F, 25);
+            ArmoryLink.affect(mob, (float) Tuning.hurtEnemySway.getAsDouble(), (float) Tuning.hurtEnemyShake.getAsDouble(), 25);
         }
         if (entity.tickCount % 10 == 0 || harm > 0) {
             send(entity);
@@ -409,13 +414,16 @@ public final class Medical {
             return;
         }
         MobEffectInstance effect = player.getEffect(MobEffects.REGENERATION);
-        if (effect != null && player.tickCount % Math.max(1, 50 >> effect.getAmplifier()) == 0) {
-            health.heal(1, max);
+        double amount = Tuning.naturalHealAmount.getAsDouble();
+        if (Tuning.regenerationHealsLimbs.getAsBoolean() && effect != null && player.tickCount % Math.max(1, 50 >> effect.getAmplifier()) == 0) {
+            health.heal(amount, max);
         }
-        if (player.tickCount % 80 == 0 && player.getFoodData().getFoodLevel() >= 18
+        int every = (int) Math.max(1, Math.round(Tuning.naturalHealIntervalSeconds.getAsDouble() * 20));
+        if (Tuning.naturalHealing.getAsBoolean() && player.tickCount % every == 0
+                && player.getFoodData().getFoodLevel() >= Tuning.naturalHealFoodLevel.getAsDouble()
                 && ((ServerLevel) player.level()).getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)) {
-            health.heal(1, max);
-            player.causeFoodExhaustion(6);
+            health.heal(amount, max);
+            player.causeFoodExhaustion((float) Tuning.naturalHealExhaustion.getAsDouble());
         }
     }
 
@@ -435,12 +443,12 @@ public final class Medical {
         double arms = 0;
         if (health != null) {
             if (health.legsBad()) {
-                speed -= .4;
-                if (entity.isSprinting()) {
+                speed -= Tuning.brokenLegSlow.getAsDouble();
+                if (entity.isSprinting() && Tuning.brokenLegStopsSprint.getAsBoolean()) {
                     entity.setSprinting(false);
                 }
             } else if (health.get("splinted") > 0) {
-                speed -= .15;
+                speed -= Tuning.splintedSlow.getAsDouble();
             }
             for (String name : Specs.names()) {
                 if (health.get("on." + name) > 0 && Specs.get(name).get("speed") > 0) {

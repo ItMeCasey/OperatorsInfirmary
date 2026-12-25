@@ -93,7 +93,7 @@ final class HealthTab {
         if (!(screen instanceof AbstractContainerScreen<?> window) || player == null || !Medical.counts(player)) {
             return null;
         }
-        boolean ours = screen.getClass().getName().equals(GEAR) && !ArmoryTab.installed() || screen instanceof InventoryScreen;
+        boolean ours = screen.getClass().getName().equals(GEAR) && !ArmoryTab.installed() || screen instanceof InventoryScreen && OiConfig.healthTabOnInventory.get();
         return ours ? window : null;
     }
 
@@ -393,7 +393,7 @@ final class HealthTab {
         if (lost < 1) {
             canvas.fill(left + 76, y + 2, left + 76 + (int) Math.round(98 * (1 - lost)), y + 6, lost <= 0 ? 0xFF788490 : Figure.healthColor(lost));
         }
-        double max = player.getMaxHealth() * part.share;
+        double max = player.getMaxHealth() * part.share();
         long now = lost >= 1 ? 0 : Math.max(1, (long) Math.ceil(max * (1 - lost) - 1e-6));
         writeRight(canvas, Component.literal(now + "/" + Math.round(max)), edge, y, lost >= .65 ? tone(0xFFFF382C, light) : text);
         y += 11;

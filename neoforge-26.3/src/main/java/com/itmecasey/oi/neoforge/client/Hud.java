@@ -18,27 +18,38 @@ final class Hud {
 
     static void draw(Canvas canvas) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !Medical.counts(player)) {
+        if (player == null || !Medical.counts(player) || !OiConfig.hudShow.get()) {
             return;
         }
         Health health = Medical.health(player);
         List<Status> running = Status.of(player, health).stream().filter(Status::onHud).toList();
-        if (OiConfig.limbs.get()) {
+        var pose = canvas.raw().pose();
+        pose.pushMatrix();
+        pose.translate(OiConfig.hudX.get(), OiConfig.hudY.get());
+        pose.scale(OiConfig.hudScale.get().floatValue(), OiConfig.hudScale.get().floatValue());
+        if (OiConfig.limbs.get() && OiConfig.hudFigure.get()) {
             boolean faint = health.unhurt() && running.isEmpty() && !health.bleedingAt(Health.LIGHT) && !health.bleedingAt(Health.HEAVY) && !health.anyBroken();
-            Figure.draw(canvas, 10, 11, health, 0xFFE6E9EC, true, faint, Set.of());
+            if (!faint || !OiConfig.hideFigureWhenUnhurt.get()) {
+                Figure.draw(canvas, 0, 0, health, 0xFFE6E9EC, true, faint, Set.of());
+            }
         }
-        if (OiConfig.needs.get()) {
-            need(canvas, Glyph.ENERGY, 0xFFFFD246, health.energy(), 11);
-            need(canvas, Glyph.FLUID, 0xFF50AAFF, health.hydration(), 23);
+        // beside the figure, or in its place
+        int beside = OiConfig.limbs.get() && OiConfig.hudFigure.get() ? 56 : 0;
+        if (OiConfig.needs.get() && OiConfig.energyAndHydrationNumbers.get()) {
+            need(canvas, Glyph.ENERGY, 0xFFFFD246, health.energy(), beside, 0);
+            need(canvas, Glyph.FLUID, 0xFF50AAFF, health.hydration(), beside, 12);
         }
-        for (int i = 0; i < running.size(); i++) {
-            icon(canvas, running.get(i).icon(), 66 + i % 3 * 12, 40 + i / 3 * 12, running.get(i).color());
+        if (OiConfig.effectIcons.get()) {
+            for (int i = 0; i < running.size(); i++) {
+                icon(canvas, running.get(i).icon(), beside + i % 3 * 12, 29 + i / 3 * 12, running.get(i).color());
+            }
         }
+        pose.popMatrix();
     }
 
-    private static void need(Canvas canvas, Glyph glyph, int color, double value, int y) {
-        icon(canvas, glyph, 66, y, color);
-        canvas.shadowText(Component.literal(Long.toString(Math.round(value))), 78, y + 1, value < 25 ? 0xFFE0563C : 0xFFFFFFFF);
+    private static void need(Canvas canvas, Glyph glyph, int color, double value, int x, int y) {
+        icon(canvas, glyph, x, y, color);
+        canvas.shadowText(Component.literal(Long.toString(Math.round(value))), x + 12, y + 1, value < OiConfig.lowWarning.get() ? 0xFFE0563C : 0xFFFFFFFF);
     }
 
     private static void icon(Canvas canvas, Glyph glyph, int x, int y, int color) {

@@ -44,8 +44,14 @@ public final class Specs extends SimpleJsonResourceReloadListener<JsonElement> {
     }
 
     /** By item path, "bandage"; null for a name that is not one of ours. */
-    public static ItemSpec get(String name) {
+    public static ItemSpec raw(String name) {
         return loaded.getOrDefault(name, BUILT_IN.get(name));
+    }
+
+    /** An item as the settings make it. */
+    public static ItemSpec get(String name) {
+        ItemSpec item = raw(name);
+        return item == null ? null : item.tuned();
     }
 
     public static JsonElement read(String path) {

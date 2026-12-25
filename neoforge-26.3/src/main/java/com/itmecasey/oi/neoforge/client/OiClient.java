@@ -3,6 +3,7 @@ package com.itmecasey.oi.neoforge.client;
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.oi.ModInfo;
 import com.itmecasey.oi.health.Health;
+import com.itmecasey.oi.health.Tuning;
 import com.itmecasey.oi.neoforge.Ids;
 import com.itmecasey.oi.neoforge.compat.ViewerPages;
 import com.itmecasey.oi.neoforge.Medical;
@@ -33,19 +34,19 @@ public final class OiClient {
         // sprinting is the client's to decide, so bad legs stop it here as well as on the server
         BarelyCoreClient.tick(minecraft -> {
             LocalPlayer player = minecraft.player;
-            if (player != null && player.isSprinting() && Medical.counts(player) && Medical.health(player).legsBad()) {
+            if (player != null && player.isSprinting() && Tuning.brokenLegStopsSprint.getAsBoolean() && Medical.counts(player) && Medical.health(player).legsBad()) {
                 player.setSprinting(false);
             }
         });
         BarelyCoreClient.itemTooltip((stack, context, flag, lines) -> {
-            if (stack.getItem() instanceof OiItem item) {
+            if (stack.getItem() instanceof OiItem item && OiConfig.itemDetailsInTooltips.get()) {
                 lines.addAll(ViewerPages.lines(item.key()));
             }
         });
         // core-bypass: Core cannot hide the game's hearts
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, event -> {
             LocalPlayer player = Minecraft.getInstance().player;
-            if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && player != null && OiConfig.limbs.get() && Medical.counts(player)) {
+            if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && player != null && OiConfig.limbs.get() && OiConfig.hideHearts.get() && Medical.counts(player)) {
                 event.setCanceled(true);
             }
         });

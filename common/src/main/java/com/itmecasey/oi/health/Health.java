@@ -11,9 +11,6 @@ import java.util.function.Function;
 public final class Health {
     public static final int LIGHT = 1;
     public static final int HEAVY = 2;
-    public static final int LIGHT_TICKS = 1200;
-    public static final int LIGHT_EVERY = 120;
-    public static final int HEAVY_EVERY = 60;
 
     private final Map<String, Double> values;
 
@@ -84,8 +81,8 @@ public final class Health {
 
     /** Damage to one part. What a limb cannot take any more is shared by the others. */
     public void damage(Part part, double amount, double max) {
-        double room = left(part) * max * part.share;
-        lose(part, amount / (max * part.share));
+        double room = left(part) * max * part.share();
+        lose(part, amount / (max * part.share()));
         double over = amount - room;
         if (over > 1e-6 && !part.vital()) {
             int others = 0;
@@ -96,7 +93,7 @@ public final class Health {
             }
             for (Part other : Part.values()) {
                 if (other != part && !destroyed(other)) {
-                    lose(other, over / others / (max * other.share));
+                    lose(other, over / others / (max * other.share()));
                 }
             }
         }
@@ -113,7 +110,7 @@ public final class Health {
     public void revive(double max) {
         for (Part part : Part.values()) {
             if (part.vital() && destroyed(part)) {
-                set("lost." + part.key(), 1 - 1 / (max * part.share));
+                set("lost." + part.key(), 1 - 1 / (max * part.share()));
             }
         }
     }
@@ -140,8 +137,8 @@ public final class Health {
             if (worst == null) {
                 break;
             }
-            double take = Math.min(amount, lost(worst) * max * worst.share);
-            lose(worst, -take / (max * worst.share));
+            double take = Math.min(amount, lost(worst) * max * worst.share());
+            lose(worst, -take / (max * worst.share()));
             amount -= take;
         }
         return amount;
@@ -151,7 +148,7 @@ public final class Health {
     public boolean restore(double max) {
         for (Part part : Part.values()) {
             if (destroyed(part)) {
-                set("lost." + part.key(), 1 - 1 / (max * part.share));
+                set("lost." + part.key(), 1 - 1 / (max * part.share()));
                 return true;
             }
         }
@@ -170,8 +167,8 @@ public final class Health {
     /** Medicine dragged onto a part: that part first. */
     private double healPart(Part first, double amount, double max) {
         if (first != null && !destroyed(first) && lost(first) > 1e-6) {
-            double take = Math.min(amount, lost(first) * max * first.share);
-            lose(first, -take / (max * first.share));
+            double take = Math.min(amount, lost(first) * max * first.share());
+            lose(first, -take / (max * first.share()));
             amount -= take;
         }
         return amount;
@@ -188,7 +185,7 @@ public final class Health {
             return;
         }
         set("bleed." + part.key(), kind);
-        set("bleed_ticks." + part.key(), kind == LIGHT ? LIGHT_TICKS : 0);
+        set("bleed_ticks." + part.key(), kind == LIGHT ? Tuning.ticks(Tuning.lightBleedSeconds) : 0);
     }
 
     public boolean broken(Part part) {
@@ -288,7 +285,7 @@ public final class Health {
     }
 
     public boolean pain() {
-        if (get("painless") > 0) {
+        if (!Tuning.pain.getAsBoolean() || get("painless") > 0) {
             return false;
         }
         return bleedingAt(LIGHT) || bleedingAt(HEAVY) || anyBroken() || anyDestroyed();
@@ -322,7 +319,7 @@ public final class Health {
     }
 
     public double useFactor() {
-        return (armsBad() ? 1.5 : 1) * (pain() ? 1.25 : 1);
+        return (armsBad() ? Tuning.hurtArmUseTime.getAsDouble() : 1) * (pain() ? Tuning.painUseTime.getAsDouble() : 1);
     }
 
     /** What a body does to stamina and aim, as factors: cost to the legs, cost to the arms, how fast strength returns, sway. */
@@ -336,7 +333,7 @@ public final class Health {
         double legs = 1;
         double arms = 1;
         double back = 1;
-        double sway = (pain() ? 1.4 : 1) * (armsBad() ? 2 : 1);
+        double sway = (pain() ? Tuning.painSway.getAsDouble() : 1) * (armsBad() ? Tuning.hurtArmSway.getAsDouble() : 1);
         for (String key : values.keySet()) {
             boolean on = key.startsWith("on.");
             if (!on && !key.startsWith("after.")) {
@@ -411,7 +408,7 @@ public final class Health {
             if (at == null) {
                 restore(max);
             } else if (destroyed(at)) {
-                set("lost." + at.key(), 1 - 1 / (max * at.share));
+                set("lost." + at.key(), 1 - 1 / (max * at.share()));
             }
         }
         energy(item.get("energy"));
@@ -457,13 +454,13 @@ public final class Health {
                 continue;
             }
             double count = get("bleed_count." + part.key()) + 1;
-            if (count >= (kind == LIGHT ? LIGHT_EVERY : HEAVY_EVERY)) {
+            if (count >= (Tuning.ticks(kind == LIGHT ? Tuning.lightBleedIntervalSeconds : Tuning.heavyBleedIntervalSeconds))) {
                 count = 0;
-                parts.put(part, 1.0);
+                parts.put(part, Tuning.bleedDamage.getAsDouble());
             }
             set("bleed_count." + part.key(), count);
             if (kind == HEAVY && needs) {
-                hydration(-6.0 / 1200);
+                hydration(-Tuning.heavyBleedHydrationPerMinute.getAsDouble() / 1200);
             }
             if (kind == LIGHT) {
                 add("bleed_ticks." + part.key(), -1);
@@ -509,10 +506,11 @@ public final class Health {
             }
         }
         if (needs) {
-            double rate = drain * (sprinting ? 2 : 1) * (destroyed(Part.STOMACH) ? 3 : 1);
-            energy(-1.2 * rate / 1200);
-            hydration(-1.8 * rate / 1200);
-            spread += starve("energy_count", energy(), 200) + starve("hydration_count", hydration(), 160);
+            double rate = drain * (sprinting ? Tuning.sprintDrain.getAsDouble() : 1) * (destroyed(Part.STOMACH) ? Tuning.destroyedStomachDrain.getAsDouble() : 1);
+            energy(-Tuning.energyPerMinute.getAsDouble() * rate / 1200);
+            hydration(-Tuning.hydrationPerMinute.getAsDouble() * rate / 1200);
+            spread += starve("energy_count", energy(), Tuning.ticks(Tuning.starveIntervalSeconds))
+                    + starve("hydration_count", hydration(), Tuning.ticks(Tuning.dehydrateIntervalSeconds));
         }
         return new Toll(parts, spread);
     }
@@ -524,6 +522,6 @@ public final class Health {
         }
         double count = get(key) + 1;
         set(key, count >= every ? 0 : count);
-        return count >= every ? 1 : 0;
+        return count >= every ? Tuning.starveDamage.getAsDouble() : 0;
     }
 }

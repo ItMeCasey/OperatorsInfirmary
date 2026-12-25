@@ -24,7 +24,7 @@ public final class Content {
         List<Entry<Item>> entries = new ArrayList<>();
         for (String name : Specs.names()) {
             entries.add(new Entry<>(ModInfo.ID, name, id -> {
-                ItemSpec spec = Specs.get(name);
+                ItemSpec spec = Specs.raw(name);
                 Item.Properties properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
                 if (spec.uses() > 1) {
                     properties.durability(spec.uses());

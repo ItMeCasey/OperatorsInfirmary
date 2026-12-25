@@ -80,7 +80,7 @@ public final class OiApi {
         Health health = Medical.health(found);
         Map<String, Object> parts = new LinkedHashMap<>();
         for (Part part : Part.values()) {
-            double max = found.getMaxHealth() * part.share;
+            double max = found.getMaxHealth() * part.share();
             parts.put(part.key(), Map.of("health", health.left(part) * max, "max", max, "bleeding", health.bleeding(part),
                     "fractured", health.broken(part), "destroyed", health.destroyed(part)));
         }

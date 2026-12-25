@@ -1,6 +1,7 @@
 package com.itmecasey.oi.health;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,7 +48,7 @@ class HealthTest {
         Health health = new Health();
         health.bleed(Part.CHEST, Health.LIGHT);
         double taken = 0;
-        for (int i = 0; i < Health.LIGHT_TICKS; i++) {
+        for (int i = 0; i < 1200; i++) {
             taken += health.tick(id -> null, 20, false, false, 1).parts().getOrDefault(Part.CHEST, 0.0);
         }
         assertEquals(10, taken);
@@ -152,5 +153,20 @@ class HealthTest {
         health.fracture(Part.LEFT_LEG);
         health.bleed(Part.HEAD, Health.LIGHT);
         assertEquals(2, health.injuries());
+    }
+
+    @Test
+    void settingsChangeTheRules() {
+        ItemSpec item = new ItemSpec("pen", Map.of("heal", 10.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        assertSame(item, item.tuned());
+        try {
+            Tuning.healingAmount = () -> 2;
+            Tuning.armHealth = () -> 1;
+            assertEquals(20, item.tuned().get("heal"), 1e-9);
+            assertEquals(1, Part.LEFT_ARM.share(), 1e-9);
+        } finally {
+            Tuning.healingAmount = () -> 1;
+            Tuning.armHealth = () -> .6;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.itmecasey.oi.neoforge;
 
+import com.itmecasey.oi.health.Tuning;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -54,6 +55,6 @@ final class MedicineRecipe extends ShapelessRecipe {
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
-        return !RaidLink.raid(level.getServer()) && super.matches(input, level);
+        return !(Tuning.noMedicineCraftingInRaidWorlds.getAsBoolean() && RaidLink.raid(level.getServer())) && super.matches(input, level);
     }
 }
