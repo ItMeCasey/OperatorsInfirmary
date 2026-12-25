@@ -33,7 +33,7 @@ public final class OiItem extends Item {
         return name;
     }
 
-    static boolean empty(ItemStack stack) {
+    public static boolean empty(ItemStack stack) {
         return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
     }
 

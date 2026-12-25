@@ -12,6 +12,7 @@ import com.itmecasey.oi.neoforge.OiConfig;
 import com.itmecasey.oi.neoforge.OiItem;
 import com.itmecasey.oi.neoforge.TreatPayload;
 import com.itmecasey.oi.neoforge.Treatment;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -68,6 +69,7 @@ final class HealthTab {
 
     static void install() {
         hydration();
+        ArmoryTab.install();
         // core-bypass: Core cannot add to another mod's or the game's screen
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Foreground.class, HealthTab::render);
         // the foreground is over the window and its slots and under the stack on the cursor
@@ -91,7 +93,7 @@ final class HealthTab {
         if (!(screen instanceof AbstractContainerScreen<?> window) || player == null || !Medical.counts(player)) {
             return null;
         }
-        boolean ours = screen.getClass().getName().equals(GEAR) || screen instanceof InventoryScreen;
+        boolean ours = screen.getClass().getName().equals(GEAR) && !ArmoryTab.installed() || screen instanceof InventoryScreen;
         return ours ? window : null;
     }
 
@@ -131,7 +133,7 @@ final class HealthTab {
                 part = null;
             }
             if (Treatment.fits(held, health, part, healable)) {
-                BarelyCorePayloads.sendToServer(new TreatPayload(part == null ? -1 : part.ordinal()));
+                BarelyCorePayloads.sendToServer(new TreatPayload(part == null ? -1 : part.ordinal(), -1));
                 on = screen;
                 using = held.copy();
                 usingPart = part;
@@ -186,14 +188,24 @@ final class HealthTab {
         top = Math.max(4, Math.min(window.getTopPos(), screen.height - 4 - tall));
         int text = canvas.color(Color.TEXT);
         int muted = canvas.color(Color.TEXT_MUTED);
-        int box = canvas.color(Color.SLOT);
-        int panel = canvas.color(Color.PANEL);
-        boolean light = ((panel >> 16 & 255) + (panel >> 8 & 255) + (panel & 255)) / 3 > 128;
+        boolean light = light(canvas);
         Panels.panel(canvas, left, top, WIDE, tall);
         write(canvas, Component.translatable("oi.health"), left + 7, top + 7, text);
 
         ItemStack held = window.getMenu().getCarried();
         boolean busy = held.getItem() instanceof OiItem && running(screen, held);
+        content(canvas, player, health, running, held, busy, upper, 0, light);
+    }
+
+    /** The figure, needs, effects and parts, from {@code left} and {@code top}; the parts stand {@code beside} to the right of that, or under it. */
+    private static void content(Canvas canvas, LocalPlayer player, Health health, List<Status> running, ItemStack held, boolean busy,
+            int upper, int beside, boolean light) {
+        boolean limbs = OiConfig.limbs.get();
+        boolean needs = OiConfig.needs.get();
+        int text = canvas.color(Color.TEXT);
+        int muted = canvas.color(Color.TEXT_MUTED);
+        int box = canvas.color(Color.SLOT);
+        int panel = canvas.color(Color.PANEL);
         boolean holding = held.getItem() instanceof OiItem && !busy;
         Set<Part> marked = EnumSet.noneOf(Part.class);
         if (holding && limbs) {
@@ -232,12 +244,139 @@ final class HealthTab {
 
         ROWS.clear();
         if (limbs) {
-            y = top + 20 + upper + 3;
-            canvas.fill(left + 7, y, left + WIDE - 6, y + 1, box);
-            y += 4;
+            int home = left;
+            if (beside > 0) {
+                left += beside;
+                y = top + 21;
+            } else {
+                y = top + 20 + upper + 3;
+                canvas.fill(left + 7, y, left + WIDE - 6, y + 1, box);
+                y += 4;
+            }
             for (Part part : Part.values()) {
                 y = row(canvas, player, health, part, y, marked, holding, busy, light, text, muted, box, panel);
             }
+            left = home;
+        }
+    }
+
+    private static boolean light(Canvas canvas) {
+        int panel = canvas.color(Color.PANEL);
+        return ((panel >> 16 & 255) + (panel >> 8 & 255) + (panel & 255)) / 3 > 128;
+    }
+
+    // ---- the tab on Armory's screen, which hides the slots: medicine is picked from a list, then put on a part
+
+    private static final int CELL = 18;
+    private static final int LIST_TOP = 126;
+    private static final int LIST_WIDE = 12;
+    private static final int PARTS = 228;
+
+    /** The slot picked in the list, or -1. */
+    private static int picked = -1;
+    /** The slots the list was last drawn with. */
+    private static final List<Integer> LISTED = new ArrayList<>();
+
+    static void shown() {
+        picked = -1;
+    }
+
+    static void drawTab(Canvas canvas, int x, int y, int mouseX, int mouseY) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Screen screen = Minecraft.getInstance().gui.screen();
+        if (!(screen instanceof AbstractContainerScreen<?> window) || player == null) {
+            return;
+        }
+        Health health = Medical.health(player);
+        var slots = window.getMenu().slots;
+        LISTED.clear();
+        for (int i = 0; i < slots.size(); i++) {
+            ItemStack stack = slots.get(i).getItem();
+            if (stack.getItem() instanceof OiItem && !OiItem.empty(stack)) {
+                LISTED.add(i);
+            }
+        }
+        if (!LISTED.contains(picked)) {
+            picked = -1;
+        }
+        left = x;
+        top = y - 17;
+        ItemStack held = picked < 0 ? ItemStack.EMPTY : slots.get(picked).getItem();
+        boolean busy = !held.isEmpty() && running(screen, held);
+        content(canvas, player, health, Status.of(player, health), held, busy, LIST_TOP, PARTS, light(canvas));
+        List<Component> hover = null;
+        for (int i = 0; i < LISTED.size(); i++) {
+            int cellX = x + 7 + i % LIST_WIDE * CELL;
+            int cellY = y + LIST_TOP + i / LIST_WIDE * CELL;
+            ItemStack stack = slots.get(LISTED.get(i)).getItem();
+            canvas.fill(cellX, cellY, cellX + CELL - 1, cellY + CELL - 1, canvas.color(Color.SLOT));
+            canvas.item(stack, cellX, cellY);
+            canvas.itemDecorations(stack, cellX, cellY);
+            if (LISTED.get(i) == picked) {
+                canvas.outline(cellX - 1, cellY - 1, CELL + 1, CELL + 1, Figure.ACCENT);
+            }
+            if (mouseX >= cellX && mouseX < cellX + CELL && mouseY >= cellY && mouseY < cellY + CELL) {
+                hover = List.of(stack.getHoverName());
+            }
+        }
+        if (hover != null) {
+            canvas.tooltip(hover, mouseX, mouseY);
+        }
+    }
+
+    /** A click on the list picks; one on a part, or a second one on medicine that needs no part, uses it. */
+    static void clickTab(int x, int y, double mouseX, double mouseY) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Screen screen = Minecraft.getInstance().gui.screen();
+        if (!(screen instanceof AbstractContainerScreen<?> window) || player == null) {
+            return;
+        }
+        var slots = window.getMenu().slots;
+        Part part = null;
+        boolean again = false;
+        int cellX = (int) Math.floor((mouseX - x - 7) / CELL);
+        int cellY = (int) Math.floor((mouseY - y - LIST_TOP) / CELL);
+        if (cellX >= 0 && cellX < LIST_WIDE && cellY >= 0 && cellY * LIST_WIDE + cellX < LISTED.size()) {
+            int slot = LISTED.get(cellY * LIST_WIDE + cellX);
+            again = slot == picked;
+            picked = slot;
+            if (!again) {
+                return;
+            }
+        } else {
+            if (OiConfig.limbs.get()) {
+                part = Figure.at(x + 9, y + 4, mouseX, mouseY);
+                if (mouseX >= x + PARTS) {
+                    for (var row : ROWS.entrySet()) {
+                        if (mouseY >= row.getValue()[0] && mouseY < row.getValue()[1]) {
+                            part = row.getKey();
+                        }
+                    }
+                }
+            }
+            if (part == null) {
+                return;
+            }
+        }
+        if (picked < 0 || picked >= slots.size()) {
+            return;
+        }
+        ItemStack held = slots.get(picked).getItem();
+        if (!(held.getItem() instanceof OiItem) || running(screen, held)) {
+            return;
+        }
+        Health health = Medical.health(player);
+        boolean healable = !health.unhurt();
+        if (Treatment.fits(held, health, null, healable)) {
+            part = null;
+        }
+        if (Treatment.fits(held, health, part, healable)) {
+            BarelyCorePayloads.sendToServer(new TreatPayload(part == null ? -1 : part.ordinal(), picked));
+            on = screen;
+            using = held.copy();
+            usingPart = part;
+            from = player.level().getGameTime();
+            lasts = Treatment.ticks(held, health);
         }
     }
 
