@@ -33,6 +33,7 @@ public final class OiClient {
         }
         // under the health display
         PainView.install();
+        LimpView.install(modBus);
         BarelyCoreClient.hudLayer(Ids.id("health"), (canvas, partial) -> Hud.draw(canvas));
         HealthTab.install();
         // sprinting is the client's to decide, so bad legs stop it here as well as on the server

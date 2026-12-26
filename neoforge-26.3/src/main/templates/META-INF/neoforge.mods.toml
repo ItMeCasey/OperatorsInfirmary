@@ -11,6 +11,9 @@ displayURL="https://itmecasey.com/wiki/oi/"
 enumExtensions="META-INF/enumextensions.json"
 description='''${mod_description}'''
 
+[[mixins]]
+config="oi.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
