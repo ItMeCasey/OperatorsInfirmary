@@ -81,7 +81,7 @@ final class OiUseAnims {
     }
 
     static void register(IEventBus modBus) {
-        modBus.addListener(RegisterClientExtensionsEvent.class, event -> {
+        modBus.addListener(RegisterClientExtensionsEvent.class, event -> { // core-bypass: custom item use animations, not a fluid
             Item[] items = Content.ITEMS.values().toArray(Item[]::new);
             if (items.length > 0) {
                 event.registerItem(EXTENSIONS, items);
