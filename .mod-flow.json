@@ -1,10 +1,11 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "oi",
   "name": "Operator's Infirmary",
   "repo": "ItMeCasey/OperatorsInfirmary",
   "private": false,
   "approved": "Approve, create and push",
   "module": "neoforge-26.3",
-  "core": true
+  "core": true,
+  "tested_commit": "49f86c17b416069ee4c2a9a5e09e0eaf0599fa90"
 }
