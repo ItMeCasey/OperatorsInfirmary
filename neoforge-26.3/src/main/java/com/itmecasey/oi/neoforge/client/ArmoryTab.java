@@ -5,6 +5,7 @@ import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.oi.neoforge.Ids;
 import com.itmecasey.oi.neoforge.Medical;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.util.logging.Logger;
@@ -49,7 +50,7 @@ final class ArmoryTab {
                     yield null;
                 }
                 case "click" -> {
-                    if ((int) args[3] == 0) {
+                    if ((int) args[3] == InputConstants.MOUSE_BUTTON_LEFT) {
                         HealthTab.clickTab((int) x.invoke(args[0]), (int) y.invoke(args[0]), (double) args[1], (double) args[2]);
                     }
                     yield null;

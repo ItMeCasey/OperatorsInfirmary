@@ -12,6 +12,7 @@ import com.itmecasey.oi.neoforge.OiConfig;
 import com.itmecasey.oi.neoforge.OiItem;
 import com.itmecasey.oi.neoforge.TreatPayload;
 import com.itmecasey.oi.neoforge.Treatment;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -109,7 +110,7 @@ final class HealthTab {
             return false;
         }
         if (inTab(window, x, y)) {
-            if (pressed && button == 0) {
+            if (pressed && button == InputConstants.MOUSE_BUTTON_LEFT) {
                 open = !open;
             }
             return true;
@@ -119,7 +120,7 @@ final class HealthTab {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         ItemStack held = window.getMenu().getCarried();
-        if (button == 0 && held.getItem() instanceof OiItem && !running(screen, held)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && held.getItem() instanceof OiItem && !running(screen, held)) {
             Health health = Medical.health(player);
             Part part = Figure.at(left + 9, top + 21, x, y);
             for (var row : ROWS.entrySet()) {
