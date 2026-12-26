@@ -36,6 +36,8 @@ final class ArmoryTab {
             Class<?> area = Class.forName("com.itmecasey.oa.api.client.GearTabs$Area");
             var x = area.getMethod("x");
             var y = area.getMethod("y");
+            var width = area.getMethod("width");
+            var height = area.getMethod("height");
             InvocationHandler handler = (proxy, method, args) -> switch (method.getName()) {
                 case "visible" -> {
                     LocalPlayer player = Minecraft.getInstance().player;
@@ -46,13 +48,23 @@ final class ArmoryTab {
                     yield null;
                 }
                 case "draw" -> {
-                    HealthTab.drawTab((Canvas) args[0], (int) x.invoke(args[1]), (int) y.invoke(args[1]), (int) args[2], (int) args[3]);
+                    HealthTab.drawTab((Canvas) args[0], (int) x.invoke(args[1]), (int) y.invoke(args[1]),
+                            (int) width.invoke(args[1]), (int) height.invoke(args[1]), (int) args[2], (int) args[3]);
                     yield null;
                 }
                 case "click" -> {
-                    if ((int) args[3] == InputConstants.MOUSE_BUTTON_LEFT) {
-                        HealthTab.clickTab((int) x.invoke(args[0]), (int) y.invoke(args[0]), (double) args[1], (double) args[2]);
+                    int button = (int) args[3];
+                    if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                        HealthTab.clickTab((int) x.invoke(args[0]), (int) y.invoke(args[0]),
+                                (int) width.invoke(args[0]), (int) height.invoke(args[0]), (double) args[1], (double) args[2]);
+                    } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                        HealthTab.cancelDrag();
                     }
+                    yield null;
+                }
+                case "scroll" -> {
+                    HealthTab.scrollTab((int) x.invoke(args[0]), (int) y.invoke(args[0]),
+                            (int) width.invoke(args[0]), (int) height.invoke(args[0]), (double) args[1], (double) args[2], (double) args[3]);
                     yield null;
                 }
                 case "equals" -> proxy == args[0];
