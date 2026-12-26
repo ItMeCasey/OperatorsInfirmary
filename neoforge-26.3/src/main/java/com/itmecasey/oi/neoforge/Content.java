@@ -29,7 +29,7 @@ public final class Content {
                 if (spec.uses() > 1) {
                     properties.durability(spec.uses());
                 } else {
-                    properties.stacksTo((int) spec.get("stack"));
+                    properties.stacksTo(1);
                 }
                 Item item = new OiItem(name, properties);
                 ITEMS.put(name, item);
