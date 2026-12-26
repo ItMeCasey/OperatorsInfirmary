@@ -51,6 +51,7 @@ public final class Medical {
     private static BarelyCoreEntities.Data<Map<String, Double>> data;
     private static final Map<LivingEntity, Health> LIVE = new WeakHashMap<>();
     private static final List<LivingEntity> ENEMIES = new ArrayList<>();
+    private static final List<LivingEntity> ENEMIES_SCRATCH = new ArrayList<>();
     /** Set while the mod's own bleeding or hunger hurts, so that it is not placed on the body a second time. */
     private static boolean own;
 
@@ -76,6 +77,7 @@ public final class Medical {
     static void clear() {
         LIVE.clear();
         ENEMIES.clear();
+        ENEMIES_SCRATCH.clear();
     }
 
     /** The body of anything; on the client, what the server last sent. */
@@ -340,7 +342,15 @@ public final class Medical {
     static void tick(MinecraftServer server) {
         server.getPlayerList().getPlayers().forEach(Medical::tick);
         ENEMIES.removeIf(entity -> entity.isRemoved() || !entity.isAlive());
-        List.copyOf(ENEMIES).forEach(Medical::tick);
+        ENEMIES_SCRATCH.clear();
+        ENEMIES_SCRATCH.addAll(ENEMIES);
+        try {
+            for (int i = 0, n = ENEMIES_SCRATCH.size(); i < n; i++) {
+                tick(ENEMIES_SCRATCH.get(i));
+            }
+        } finally {
+            ENEMIES_SCRATCH.clear();
+        }
     }
 
     private static void tick(LivingEntity entity) {
