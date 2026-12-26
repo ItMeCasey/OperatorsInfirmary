@@ -3,23 +3,7 @@
     "subtitle": "subtitles.oi.hurt_grunt",
     "sounds": [
       {
-        "name": "oi:pain/pain_1",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_5",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_6",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_7",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_8",
+        "name": "oi:hurt_grunt",
         "volume": 1.0
       }
     ]
@@ -28,23 +12,7 @@
     "subtitle": "subtitles.oi.hurt_gasp",
     "sounds": [
       {
-        "name": "oi:pain/pain_9",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_10",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_11",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_12",
-        "volume": 1.0
-      },
-      {
-        "name": "oi:pain/pain_13",
+        "name": "oi:hurt_gasp",
         "volume": 1.0
       }
     ]
@@ -53,19 +21,8 @@
     "subtitle": "subtitles.oi.broken_groan",
     "sounds": [
       {
-        "name": "oi:pain/pain_2",
-        "pitch": 0.9,
-        "volume": 0.7
-      },
-      {
-        "name": "oi:pain/pain_3",
-        "pitch": 0.9,
-        "volume": 0.7
-      },
-      {
-        "name": "oi:pain/pain_4",
-        "pitch": 0.9,
-        "volume": 0.7
+        "name": "oi:broken_groan",
+        "volume": 0.9
       }
     ]
   },
@@ -73,10 +30,8 @@
     "subtitle": "subtitles.oi.limp",
     "sounds": [
       {
-        "name": "minecraft:entity.player.hurt_sweet_berry_bush",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "oi:limp",
+        "volume": 0.8
       }
     ]
   },
@@ -84,9 +39,7 @@
     "subtitle": "subtitles.oi.heartbeat",
     "sounds": [
       {
-        "name": "minecraft:entity.warden.heartbeat",
-        "type": "event",
-        "pitch": 1.1,
+        "name": "oi:heartbeat",
         "volume": 1.0
       }
     ]
@@ -95,9 +48,7 @@
     "subtitle": "subtitles.oi.breath_ragged",
     "sounds": [
       {
-        "name": "minecraft:entity.player.breath",
-        "type": "event",
-        "pitch": 0.7,
+        "name": "oi:breath_ragged",
         "volume": 1.0
       }
     ]
