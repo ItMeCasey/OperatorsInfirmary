@@ -8,6 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 displayURL="https://itmecasey.com/wiki/oi/"
+enumExtensions="META-INF/enumextensions.json"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]

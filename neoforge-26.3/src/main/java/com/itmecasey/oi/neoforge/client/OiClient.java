@@ -13,6 +13,7 @@ import com.itmecasey.oi.neoforge.Specs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist; // core-bypass: a client only entry point
+import net.neoforged.bus.api.IEventBus; // core-bypass: RegisterClientExtensionsEvent lives on the mod event bus
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent; // core-bypass: Core cannot hide the game's hearts
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers; // core-bypass: Core cannot hide the game's hearts
@@ -20,7 +21,8 @@ import net.neoforged.neoforge.common.NeoForge; // core-bypass: Core cannot hide 
 
 @Mod(value = ModInfo.ID, dist = Dist.CLIENT)
 public final class OiClient {
-    public OiClient() {
+    public OiClient(IEventBus modBus) {
+        OiUseAnims.register(modBus);
         BarelyCoreClient.configScreen(ModInfo.ID);
         if (System.getenv("OI_TOUR") != null) {
             try {
