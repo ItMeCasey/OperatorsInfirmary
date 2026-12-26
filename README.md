@@ -1,3 +1,5 @@
+![Operator's Infirmary](branding/banners/banner.png)
+
 # Operator's Infirmary
 
 Injuries, limb health, medicine, food and drink for survival.

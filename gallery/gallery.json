@@ -1,0 +1,30 @@
+{
+  "curseforgeProject": null,
+  "mediaPage": null,
+  "images": [
+    {
+      "file": "medicine.png",
+      "title": "Medicine",
+      "description": "Bandages, gauze, splints, painkillers and a Surgery Kit.",
+      "uploaded": null
+    },
+    {
+      "file": "pens.png",
+      "title": "Injector pens",
+      "description": "Pens for bleeding, pain and focus.",
+      "uploaded": null
+    },
+    {
+      "file": "food.png",
+      "title": "Food",
+      "description": "Food restores energy.",
+      "uploaded": null
+    },
+    {
+      "file": "drinks.png",
+      "title": "Drinks",
+      "description": "Drinks restore hydration.",
+      "uploaded": null
+    }
+  ]
+}

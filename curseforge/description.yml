@@ -1,0 +1,41 @@
+folder: OperatorsInfirmary
+name: Operator's Infirmary
+wiki: https://itmecasey.com/wiki/oi/
+summary: Injuries, limb health, medicine, food and drink for survival.
+intro: Seven body parts replace the hearts. A hurt leg slows you, a hurt arm makes you unsteady, and a lost head or chest kills.
+sections:
+- header: injuries
+  title: Injuries
+  text: '- Light and heavy bleeding, fractures and pain, by chance from what hit you.
+
+    - Limping, pain sounds and screen effects.
+
+    - Armor helps.'
+- header: medicine
+  title: Medicine
+  text: '- Bandages, gauze, splints, painkillers, injector pens and a Surgery Kit that restores a destroyed limb.
+
+    - Hold use to treat the worst injury, or drag medicine onto a limb in the Health tab.'
+- header: needs
+  title: Food and drink
+  text: '- Energy and hydration, with dozens of foods and drinks.
+
+    - A block figure in the corner shows limbs, energy, hydration and effects.'
+- header: compat
+  title: Compatibility
+  text: '- Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core)
+
+    - Operator''s Armory: bullets hit the limb they strike, and pens change stamina and sway
+
+    - Operator''s Theater: raid world rules and medical skills
+
+    - BEI, JEI and REI
+
+    - ModJS and KubeJS scripting, and data packs'
+faq:
+- - What happens on death?
+  - Everything heals and resets.
+- - Creative or Peaceful?
+  - No injuries and no drain.
+- - Can I turn systems off?
+  - 'Yes: limb health, injuries, and energy and hydration each have a setting.'

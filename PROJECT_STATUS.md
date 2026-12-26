@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-25
+Updated: 2026-12-26
 Summary: Limb health, injuries, items, needs, viewer pages and scripting are built and pass tests; the picked HUD and Health tab are in and a scripted client run has tried damage, items, a drag treatment, an enemy and the viewers.
 Spend: none
 
@@ -21,7 +21,7 @@ Spend: none
 - [ ] Treating other players, setting items down in the world (w:2)
 
 ## Branding and listing
-- [ ] Icon picked, banners, description and listing (w:2)
+- [x] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)
