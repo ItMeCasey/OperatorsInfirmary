@@ -5,7 +5,7 @@
       "name": "OI_EAT",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "EAT"
       }
     },
@@ -14,7 +14,7 @@
       "name": "OI_DRINK",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "DRINK"
       }
     },
@@ -23,7 +23,7 @@
       "name": "OI_BANDAGE",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "BANDAGE"
       }
     },
@@ -32,7 +32,7 @@
       "name": "OI_SPLINT",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "SPLINT"
       }
     },
@@ -41,7 +41,7 @@
       "name": "OI_PILLS",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "PILLS"
       }
     },
@@ -50,7 +50,7 @@
       "name": "OI_INJECT",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "INJECT"
       }
     },
@@ -59,7 +59,7 @@
       "name": "OI_SURGERY",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "SURGERY"
       }
     },
@@ -68,7 +68,7 @@
       "name": "OI_MEDKIT",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "com.itmecasey.oi.neoforge.client.OiArmPoses",
+        "class": "com/itmecasey/oi/neoforge/client/OiArmPoses",
         "field": "MEDKIT"
       }
     }
