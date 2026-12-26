@@ -1,5 +1,5 @@
 {
-  "stage": "tested",
+  "stage": "played",
   "id": "oi",
   "name": "Operator's Infirmary",
   "repo": "ItMeCasey/OperatorsInfirmary",
@@ -8,5 +8,9 @@
   "module": "neoforge-26.3",
   "core": true,
   "tested_commit": "49f86c17b416069ee4c2a9a5e09e0eaf0599fa90",
-  "smoked_commit": "49f86c17b416069ee4c2a9a5e09e0eaf0599fa90"
+  "smoked_commit": "49f86c17b416069ee4c2a9a5e09e0eaf0599fa90",
+  "played": {
+    "date": "2026-12-26",
+    "quote": "signed off"
+  }
 }
