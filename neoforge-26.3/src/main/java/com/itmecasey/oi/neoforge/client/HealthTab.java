@@ -104,6 +104,8 @@ final class HealthTab {
         ArmoryTab.install();
         // core-bypass: Core cannot add to another mod's or the game's screen
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Foreground.class, HealthTab::render);
+        // Always restore the cursor if the screen closes mid-drag.
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Closing.class, event -> cancelDrag());
         // the foreground is over the window and its slots and under the stack on the cursor
         // ahead of others, so that a click on the tab is nobody else's
         // core-bypass: Core cannot add to another mod's or the game's screen
@@ -343,6 +345,7 @@ final class HealthTab {
     private static double dragStartX;
     private static double dragStartY;
     private static boolean dragActive;
+    private static boolean cursorHidden;
     private static Screen dragScreen;
 
     /** Scroll offset in pixels for the Gear & Supplies panel. */
@@ -381,6 +384,32 @@ final class HealthTab {
         dragSlot = -1;
         dragActive = false;
         dragScreen = null;
+        setCursorHidden(false);
+    }
+
+    private static final int GLFW_CURSOR = 0x00033001;
+    private static final int GLFW_CURSOR_NORMAL = 0x00034001;
+    private static final int GLFW_CURSOR_HIDDEN = 0x00034002;
+    private static java.lang.reflect.Method glfwSetInputMode;
+    private static boolean glfwLookedUp;
+
+    private static void setCursorHidden(boolean hide) {
+        if (cursorHidden == hide) {
+            return;
+        }
+        try {
+            if (!glfwLookedUp) {
+                glfwLookedUp = true;
+                glfwSetInputMode = Class.forName("org.lwjgl.glfw.GLFW").getMethod("glfwSetInputMode", long.class, int.class, int.class);
+            }
+            var window = Minecraft.getInstance().getWindow();
+            if (window != null && glfwSetInputMode != null) {
+                glfwSetInputMode.invoke(null, window.handle(), GLFW_CURSOR, hide ? GLFW_CURSOR_HIDDEN : GLFW_CURSOR_NORMAL);
+                cursorHidden = hide;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            cursorHidden = false;
+        }
     }
 
     private static List<SlotGroup> collectGroups(AbstractContainerMenu menu, boolean filterMeds) {
@@ -540,6 +569,7 @@ final class HealthTab {
             double dy = mouseY - dragStartY;
             if (dx * dx + dy * dy >= DRAG_THRESHOLD_SQ) {
                 dragActive = true;
+                setCursorHidden(true);
             }
         }
 
