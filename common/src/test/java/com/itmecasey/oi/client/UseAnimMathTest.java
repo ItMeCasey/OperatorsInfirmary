@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.itmecasey.oi.client.UseAnimMath.ArmPose;
+import com.itmecasey.oi.client.UseAnimMath.ArmTarget;
 import com.itmecasey.oi.client.UseAnimMath.Kind;
 import com.itmecasey.oi.client.UseAnimMath.Pose;
 import org.junit.jupiter.api.Test;
@@ -112,5 +113,74 @@ final class UseAnimMathTest {
         assertFalse(UseAnimMath.thirdPerson(Kind.DRINK, 15.0F, 1.0F).bothArms());
         assertFalse(UseAnimMath.thirdPerson(Kind.PILLS, 15.0F, 1.0F).bothArms());
         assertFalse(UseAnimMath.thirdPerson(Kind.INJECT, 15.0F, 1.0F).bothArms());
+    }
+
+    @Test
+    void twoHandedHelperAndEnvelopeMatchContract() {
+        for (Kind kind : Kind.values()) {
+            assertEquals(UseAnimMath.thirdPerson(kind, 15.0F, 1.0F).bothArms(), UseAnimMath.isTwoHanded(kind),
+                    "isTwoHanded mismatch for " + kind);
+        }
+        assertFalse(UseAnimMath.isTwoHanded(null));
+        assertEquals(0.0F, UseAnimMath.useEnvelope(0.0F), 1e-6F);
+        assertEquals(0.0F, UseAnimMath.useEnvelope(1.0F), 1e-6F);
+        assertEquals(1.0F, UseAnimMath.useEnvelope(0.5F), 1e-6F);
+        assertEquals(0.0F, UseAnimMath.useEnvelope(Float.NaN), 1e-6F);
+        assertEquals(0.0F, UseAnimMath.useEnvelope(-5.0F), 1e-6F);
+        assertEquals(0.0F, UseAnimMath.useEnvelope(5.0F), 1e-6F);
+        assertTrue(UseAnimMath.useEnvelope(0.07F) > 0.0F && UseAnimMath.useEnvelope(0.07F) < 1.0F);
+        assertTrue(UseAnimMath.useEnvelope(0.94F) > 0.0F && UseAnimMath.useEnvelope(0.94F) < 1.0F);
+    }
+
+    @Test
+    void firstPersonArmTargetsAreFiniteDeterministicAndMirrored() {
+        for (Kind kind : Kind.values()) {
+            for (int i = 0; i <= 40; i++) {
+                float p = i / 40.0F;
+                ArmTarget rp = UseAnimMath.firstPersonPrimaryArm(kind, p, 1.0F);
+                ArmTarget lp = UseAnimMath.firstPersonPrimaryArm(kind, p, -1.0F);
+                assertTrue(rp.isFinite() && rp.hasLength(), "invalid primary right arm for " + kind + " at " + p);
+                assertTrue(lp.isFinite() && lp.hasLength(), "invalid primary left arm for " + kind + " at " + p);
+                assertEquals(rp, UseAnimMath.firstPersonPrimaryArm(kind, p, 1.0F));
+                assertEquals(rp.hx(), -lp.hx(), 1e-5F);
+                assertEquals(rp.hy(), lp.hy(), 1e-5F);
+                assertEquals(rp.hz(), lp.hz(), 1e-5F);
+                assertEquals(rp.sx(), -lp.sx(), 1e-5F);
+                assertEquals(rp.sy(), lp.sy(), 1e-5F);
+                assertEquals(rp.sz(), lp.sz(), 1e-5F);
+                assertEquals(rp.rollDeg(), -lp.rollDeg(), 1e-5F);
+
+                ArmTarget rs = UseAnimMath.firstPersonSupportArm(kind, p, 1.0F);
+                ArmTarget ls = UseAnimMath.firstPersonSupportArm(kind, p, -1.0F);
+                assertTrue(rs.isFinite() && rs.hasLength(), "invalid support right arm for " + kind + " at " + p);
+                assertTrue(ls.isFinite() && ls.hasLength(), "invalid support left arm for " + kind + " at " + p);
+                assertEquals(rs, UseAnimMath.firstPersonSupportArm(kind, p, 1.0F));
+                assertEquals(rs.hx(), -ls.hx(), 1e-5F);
+                assertEquals(rs.hy(), ls.hy(), 1e-5F);
+                assertEquals(rs.hz(), ls.hz(), 1e-5F);
+                assertEquals(rs.sx(), -ls.sx(), 1e-5F);
+                assertEquals(rs.sy(), ls.sy(), 1e-5F);
+                assertEquals(rs.sz(), ls.sz(), 1e-5F);
+                assertEquals(rs.rollDeg(), -ls.rollDeg(), 1e-5F);
+            }
+        }
+    }
+
+    @Test
+    void supportArmEntersAndExitsSmoothlyOnlyForTwoHandedKinds() {
+        for (Kind kind : Kind.values()) {
+            ArmTarget start = UseAnimMath.firstPersonSupportArm(kind, 0.0F, 1.0F);
+            ArmTarget mid = UseAnimMath.firstPersonSupportArm(kind, 0.5F, 1.0F);
+            ArmTarget end = UseAnimMath.firstPersonSupportArm(kind, 1.0F, 1.0F);
+            assertEquals(start, end, "support arm must return to rest at t=1 for " + kind);
+            assertTrue(start.hy() < -0.95F, "support arm rest must be tucked below view for " + kind);
+            if (UseAnimMath.isTwoHanded(kind)) {
+                assertTrue(mid.hy() > -0.55F, "two-handed support arm should rise into lower view for " + kind);
+            } else {
+                assertEquals(start, mid, "one-handed kind must keep support arm tucked for " + kind);
+            }
+            assertTrue(UseAnimMath.firstPersonPrimaryArm(kind, Float.NaN, 1.0F).isFinite());
+            assertTrue(UseAnimMath.firstPersonSupportArm(kind, Float.NaN, 1.0F).isFinite());
+        }
     }
 }

@@ -87,6 +87,42 @@ public final class UseAnimMath {
     }
 
     /**
+     * First-person forearm target defined by wrist/hand center {@code (hx, hy, hz)},
+     * shoulder anchor {@code (sx, sy, sz)}, and forearm twist {@code rollDeg} (degrees).
+     */
+    public record ArmTarget(float hx, float hy, float hz, float sx, float sy, float sz, float rollDeg) {
+        public boolean isFinite() {
+            return Float.isFinite(hx) && Float.isFinite(hy) && Float.isFinite(hz)
+                    && Float.isFinite(sx) && Float.isFinite(sy) && Float.isFinite(sz)
+                    && Float.isFinite(rollDeg);
+        }
+
+        public boolean hasLength() {
+            float dx = hx - sx;
+            float dy = hy - sy;
+            float dz = hz - sz;
+            return dx * dx + dy * dy + dz * dz > 1.0e-6F;
+        }
+    }
+
+    /** Returns {@code true} for medical animations that bring up the opposite support arm in first and third person. */
+    public static boolean isTwoHanded(Kind kind) {
+        if (kind == null) {
+            return false;
+        }
+        return switch (kind) {
+            case BANDAGE, SPLINT, SURGERY, MEDKIT -> true;
+            case EAT, DRINK, PILLS, INJECT -> false;
+        };
+    }
+
+    /** Smooth enter/exit envelope in {@code [0, 1]} so first-person items and arms never pop at {@code t=0} or {@code t=1}. */
+    public static float useEnvelope(float progress) {
+        float t = clamp01(progress);
+        return smoothStep(0.0F, 0.14F, t) * (1.0F - smoothStep(0.88F, 1.0F, t));
+    }
+
+    /**
      * Computes the full first-person hand/item transform for an active use animation.
      *
      * @param kind      animation category
@@ -102,7 +138,7 @@ public final class UseAnimMath {
         float baseY = -0.52F;
         float baseZ = -0.72F;
         // Smooth overall enter/exit envelope so hands never pop at t=0 or t=1
-        float env = smoothStep(0.0F, 0.14F, t) * (1.0F - smoothStep(0.88F, 1.0F, t));
+        float env = useEnvelope(t);
 
         return switch (safeKind) {
             case EAT -> eat(baseX, baseY, baseZ, t, s, env);
@@ -233,6 +269,113 @@ public final class UseAnimMath {
     }
 
     /**
+     * Computes the primary (item-holding) arm segment in <em>item-local space</em>
+     * (after applying {@link #firstPerson(Kind, float, float)}).
+     */
+    public static ArmTarget firstPersonPrimaryArm(Kind kind, float progress, float rightSign) {
+        Kind safeKind = kind == null ? Kind.MEDKIT : kind;
+        float t = clamp01(progress);
+        float s = rightSign < 0.0F ? -1.0F : 1.0F;
+        float env = useEnvelope(t);
+        return switch (safeKind) {
+            case EAT -> new ArmTarget(0.01F * s, -0.05F, 0.04F, 0.38F * s, -0.52F, 0.50F, -10.0F * s);
+            case DRINK -> new ArmTarget(0.02F * s, -0.06F, 0.05F, 0.40F * s, -0.54F, 0.48F, -15.0F * s);
+            case PILLS -> new ArmTarget(0.01F * s, -0.05F, 0.03F, 0.36F * s, -0.50F, 0.52F, -8.0F * s);
+            case INJECT -> new ArmTarget(0.01F * s, -0.04F, 0.04F, 0.42F * s, -0.48F, 0.52F, 12.0F * s * env);
+            case BANDAGE -> {
+                float sway = sin(t * 3.0F * TWO_PI) * 0.04F * env;
+                yield new ArmTarget(0.03F * s, -0.05F, 0.04F, (0.50F + sway) * s, -0.48F, 0.42F, (-18.0F - 6.0F * sway) * s);
+            }
+            case SPLINT -> new ArmTarget(0.03F * s, -0.05F, 0.05F, 0.52F * s, -0.50F, 0.42F, -12.0F * s);
+            case SURGERY -> new ArmTarget(0.02F * s, -0.05F, 0.04F, 0.50F * s, -0.48F, 0.44F, -14.0F * s);
+            case MEDKIT -> new ArmTarget(0.03F * s, -0.06F, 0.05F, 0.50F * s, -0.50F, 0.44F, -10.0F * s);
+        };
+    }
+
+    /**
+     * Computes the opposite (support/target) forearm in <em>camera space</em> for two-handed medical animations.
+     * Enters and exits cleanly from below the view using {@link #useEnvelope(float)}.
+     *
+     * @param kind      animation category
+     * @param progress  use progress in {@code [0, 1]}
+     * @param rightSign {@code +1} if the primary (using) arm is right, {@code -1} if left
+     */
+    public static ArmTarget firstPersonSupportArm(Kind kind, float progress, float rightSign) {
+        Kind safeKind = kind == null ? Kind.MEDKIT : kind;
+        float t = clamp01(progress);
+        float s = rightSign < 0.0F ? -1.0F : 1.0F;
+        float env = useEnvelope(t);
+
+        // Rest position tucked cleanly below the bottom-outer edge of the viewport
+        float rhx = -0.36F * s;
+        float rhy = -1.06F;
+        float rhz = -0.48F;
+        float rsx = -0.72F * s;
+        float rsy = -1.24F;
+        float rsz = -0.22F;
+        float rRoll = -10.0F * s;
+
+        if (!isTwoHanded(safeKind) || env <= 0.0F) {
+            return new ArmTarget(rhx, rhy, rhz, rsx, rsy, rsz, rRoll);
+        }
+
+        float hx;
+        float hy;
+        float hz;
+        float sx = -0.64F * s;
+        float sy;
+        float sz = -0.34F;
+        float roll;
+
+        switch (safeKind) {
+            case BANDAGE -> {
+                float phase = t * 3.0F * TWO_PI;
+                hx = (0.08F - 0.02F * sin(phase)) * s;
+                hy = -0.40F + 0.015F * cos(phase);
+                hz = -0.60F;
+                sy = -0.64F;
+                roll = -25.0F * s;
+            }
+            case SPLINT -> {
+                float press = pulse(t, 0.30F, 0.50F) + pulse(t, 0.58F, 0.80F);
+                hx = 0.06F * s;
+                hy = -0.44F - 0.03F * press;
+                hz = -0.62F;
+                sy = -0.66F;
+                roll = -18.0F * s;
+            }
+            case SURGERY -> {
+                float open = smoothStep(0.04F, 0.18F, t) * (1.0F - smoothStep(0.86F, 0.98F, t));
+                float sweepPhase = clamp01((t - 0.18F) / 0.68F) * 3.0F * TWO_PI;
+                float stitchDip = Math.max(0.0F, sin(sweepPhase * 0.5F)) * open;
+                hx = 0.06F * s;
+                hy = -0.44F - 0.018F * stitchDip;
+                hz = -0.61F;
+                sy = -0.66F;
+                roll = -22.0F * s;
+            }
+            default -> { // MEDKIT
+                float press = pulse(t, 0.28F, 0.52F) + pulse(t, 0.56F, 0.80F);
+                hx = 0.04F * s;
+                hy = -0.42F - 0.02F * press;
+                hz = -0.62F;
+                sy = -0.66F;
+                roll = -20.0F * s;
+            }
+        }
+
+        return new ArmTarget(
+                lerp(rhx, hx, env),
+                lerp(rhy, hy, env),
+                lerp(rhz, hz, env),
+                lerp(rsx, sx, env),
+                lerp(rsy, sy, env),
+                lerp(rsz, sz, env),
+                lerp(rRoll, roll, env)
+        );
+    }
+
+    /**
      * Computes third-person arm rotations (radians) for a humanoid using an item.
      *
      * @param kind       animation category
@@ -324,5 +467,9 @@ public final class UseAnimMath {
 
     private static float cos(float rad) {
         return (float) Math.cos(rad);
+    }
+
+    private static float lerp(float a, float b, float t) {
+        return a + (b - a) * t;
     }
 }
