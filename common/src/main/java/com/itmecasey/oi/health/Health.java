@@ -280,6 +280,7 @@ public final class Health {
                     || item.stops().contains("heavy_bleed") && bleeding(part) == HEAVY || item.get("heal") > 0 && hurt;
             case "splint" -> broken(part);
             case "surgery" -> destroyed(part);
+            case "painkiller" -> pain() || hurt;
             default -> hurt;
         };
     }
@@ -384,7 +385,7 @@ public final class Health {
             case "bandage" -> item.get("heal") > 0 && healable;
             case "splint" -> anyBroken();
             case "surgery" -> anyDestroyed();
-            case "painkiller" -> pain() || item.get("heal") > 0 && healable;
+            case "painkiller" -> true;
             default -> true;
         };
     }

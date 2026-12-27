@@ -169,4 +169,35 @@ class HealthTest {
             Tuning.armHealth = () -> .6;
         }
     }
+
+    @Test
+    void painkillersCanAlwaysBeTakenAndSuppressPain() {
+        ItemSpec pills = new ItemSpec("painkiller", Map.of("painless", 3600.0, "hydration", -3.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        ItemSpec strong = new ItemSpec("painkiller", Map.of("painless", 8400.0, "hydration", -10.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+        ItemSpec salve = new ItemSpec("painkiller", Map.of("painless", 2400.0, "heal", 3.0, "heal_ticks", 300.0), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+
+        Health health = new Health();
+        // Pre-medding before an injury is allowed
+        assertTrue(health.helps(pills, false));
+        assertTrue(health.helps(salve, false));
+
+        // In pain from a fracture (even with no lost HP)
+        health.fracture(Part.LEFT_LEG);
+        assertTrue(health.pain());
+        assertTrue(health.helps(pills, false));
+        assertTrue(health.helps(salve, false));
+        assertTrue(health.treats(pills, Part.HEAD));
+        assertTrue(health.treats(salve, Part.LEFT_LEG));
+
+        // Taking painkillers suppresses pain and still allows re-dosing/upgrading
+        health.use("painkillers", pills, 20);
+        assertFalse(health.pain());
+        assertEquals(3600.0, health.get("painless"), 1e-9);
+        assertTrue(health.helps(pills, false));
+        assertTrue(health.helps(strong, false));
+
+        // Taking stronger painkillers extends duration instead of shortening it
+        health.use("strong_painkillers", strong, 20);
+        assertEquals(8400.0, health.get("painless"), 1e-9);
+    }
 }
