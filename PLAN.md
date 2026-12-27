@@ -87,9 +87,9 @@ The finished models in `Medical-Assets`. Surgery Kit drawn to match them. Vanill
 
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] BEI, JEI, REI, EMI (BEI, JEI, and REI seen on a client; EMI has no NeoForge 26.3 build)
+- [x] SMWTI or Jade, or "adds no blocks or entities" (adds no blocks or entities)
+- [x] ModJS global, then the KubeJS bridge and datapack JSON (ModJS global seen on a server; KubeJS helper unit tested, no KubeJS 26.3 build)
 
 ## Compatibility
 
