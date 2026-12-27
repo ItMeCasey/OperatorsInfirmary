@@ -38,6 +38,11 @@ public final class SelfTest {
         try {
             check("server started with " + ModInfo.ID + " loaded", server.overworld() != null);
             check("58 items are registered", Content.ITEMS.size() == 58);
+            check("single-use items stack 3-5 and multi-use kits stack to 1", Content.ITEMS.entrySet().stream().allMatch(e -> {
+                var spec = Specs.raw(e.getKey());
+                int max = e.getValue().getDefaultMaxStackSize();
+                return spec.uses() > 1 ? max == 1 : (max >= 3 && max <= 5);
+            }));
             check("every item has a recipe", Content.ITEMS.keySet().stream().allMatch(name -> server.getRecipeManager()
                     .byKey(ResourceKey.create(Registries.RECIPE, Ids.id(name))).isPresent()));
             check("every chest table loads", Specs.read("/oi_chests.json").getAsJsonArray().asList().stream().allMatch(chest -> server.reloadableRegistries()
