@@ -387,27 +387,18 @@ final class HealthTab {
         setCursorHidden(false);
     }
 
-    private static final int GLFW_CURSOR = 0x00033001;
-    private static final int GLFW_CURSOR_NORMAL = 0x00034001;
-    private static final int GLFW_CURSOR_HIDDEN = 0x00034002;
-    private static java.lang.reflect.Method glfwSetInputMode;
-    private static boolean glfwLookedUp;
-
     private static void setCursorHidden(boolean hide) {
         if (cursorHidden == hide) {
             return;
         }
         try {
-            if (!glfwLookedUp) {
-                glfwLookedUp = true;
-                glfwSetInputMode = Class.forName("org.lwjgl.glfw.GLFW").getMethod("glfwSetInputMode", long.class, int.class, int.class);
+            if (hide) {
+                org.lwjgl.sdl.SDLMouse.SDL_HideCursor();
+            } else {
+                org.lwjgl.sdl.SDLMouse.SDL_ShowCursor();
             }
-            var window = Minecraft.getInstance().getWindow();
-            if (window != null && glfwSetInputMode != null) {
-                glfwSetInputMode.invoke(null, window.handle(), GLFW_CURSOR, hide ? GLFW_CURSOR_HIDDEN : GLFW_CURSOR_NORMAL);
-                cursorHidden = hide;
-            }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            cursorHidden = hide;
+        } catch (RuntimeException | LinkageError ignored) {
             cursorHidden = false;
         }
     }
