@@ -1,8 +1,8 @@
 {
   "kind": "bandage",
   "use_ticks": 40,
-  "uses": 1,
-  "stack": 8,
+  "uses": 5,
+  "stack": 1,
   "weight": 0.08,
   "stops": [
     "light_bleed",

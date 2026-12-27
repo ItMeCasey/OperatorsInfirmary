@@ -38,9 +38,12 @@ public final class SelfTest {
         try {
             check("server started with " + ModInfo.ID + " loaded", server.overworld() != null);
             check("58 items are registered", Content.ITEMS.size() == 58);
-            check("single-use items stack 3-5 and multi-use kits stack to 1", Content.ITEMS.entrySet().stream().allMatch(e -> {
+            check("all meds are non-stackable multi-use and single-use food/drinks stack 3-5", Content.ITEMS.entrySet().stream().allMatch(e -> {
                 var spec = Specs.raw(e.getKey());
                 int max = e.getValue().getDefaultMaxStackSize();
+                if (!spec.food()) {
+                    return max == 1 && spec.uses() > 1;
+                }
                 return spec.uses() > 1 ? max == 1 : (max >= 3 && max <= 5);
             }));
             check("every item has a recipe", Content.ITEMS.keySet().stream().allMatch(name -> server.getRecipeManager()

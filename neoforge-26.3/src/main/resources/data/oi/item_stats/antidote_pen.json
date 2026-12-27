@@ -1,8 +1,8 @@
 {
   "kind": "pen",
   "use_ticks": 24,
-  "uses": 1,
-  "stack": 4,
+  "uses": 4,
+  "stack": 1,
   "weight": 0.04,
   "clears": [
     "minecraft:poison",

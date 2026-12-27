@@ -42,22 +42,16 @@ public final class Content {
         BarelyCoreTabs.register(ModInfo.ID, "main", Component.translatable("itemGroup.oi"), () -> ITEMS.get("splint_kit"), output -> ITEMS.values().forEach(output::accept));
     }
 
-    /** Stack size for single-use items (3-5); multi-use items use durability (stack size 1). */
+    /** Stack size for single-use food & drink items (3-5); all meds and multi-use items use durability (stack size 1). */
     public static int stackSize(String name, ItemSpec spec) {
         return switch (name) {
-            // Small/lightweight single-use meds & snacks -> 5
-            case "bandage", "clotting_gauze",
-                 "beef_jerky", "chocolate", "cookies", "crackers",
+            // Small/lightweight single-use snacks -> 5
+            case "beef_jerky", "chocolate", "cookies", "crackers",
                  "granola_bar", "gummy_candy", "potato_chips",
                  "protein_bar", "trail_mix" -> 5;
-            // Medium single-use items (pressure bandage, auto-injector pens, pouches/cartons) -> 4
-            case "pressure_bandage",
-                 "apple_juice", "juice_carton", "milk_carton", "water_pouch" -> 4;
-            default -> switch (spec.kind()) {
-                case "pen" -> 4;
-                case "painkiller" -> 5;
-                default -> 3;
-            };
+            // Medium single-use drinks (pouches/cartons) -> 4
+            case "apple_juice", "juice_carton", "milk_carton", "water_pouch" -> 4;
+            default -> 3;
         };
     }
 }

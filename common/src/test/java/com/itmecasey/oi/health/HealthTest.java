@@ -200,4 +200,26 @@ class HealthTest {
         health.use("strong_painkillers", strong, 20);
         assertEquals(8400.0, health.get("painless"), 1e-9);
     }
+
+    @Test
+    void multiUseMedsReportConfiguredUsesAndAreNotFood() {
+        Map<String, Integer> expected = Map.of(
+                "adrenaline_pen", 4,
+                "antidote_pen", 4,
+                "bandage", 5,
+                "clotting_gauze", 5,
+                "clotting_pen", 4,
+                "focus_pen", 4,
+                "morphine_pen", 4,
+                "pressure_bandage", 4,
+                "recovery_pen", 4,
+                "splint", 3
+        );
+        expected.forEach((id, uses) -> {
+            ItemSpec spec = new ItemSpec(id.endsWith("_pen") ? "pen" : id.equals("splint") ? "splint" : "bandage",
+                    Map.of("uses", uses.doubleValue()), Set.of(), false, Set.of(), Set.of(), Map.of(), "");
+            assertFalse(spec.food(), id + " should be categorized as a med");
+            assertEquals(uses, spec.uses(), id + " uses mismatch");
+        });
+    }
 }

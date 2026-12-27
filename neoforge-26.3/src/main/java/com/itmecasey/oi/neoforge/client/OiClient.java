@@ -12,6 +12,7 @@ import com.itmecasey.oi.neoforge.OiItem;
 import com.itmecasey.oi.neoforge.Specs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist; // core-bypass: a client only entry point
 import net.neoforged.bus.api.IEventBus; // core-bypass: RegisterClientExtensionsEvent lives on the mod event bus
 import net.neoforged.fml.common.Mod;
@@ -45,6 +46,10 @@ public final class OiClient {
         });
         BarelyCoreClient.itemTooltip((stack, context, flag, lines) -> {
             if (stack.getItem() instanceof OiItem item && OiConfig.itemDetailsInTooltips.get()) {
+                if (stack.isDamageableItem()) {
+                    int remaining = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
+                    lines.add(Component.translatable("oi.tooltip.uses", remaining + "/" + stack.getMaxDamage()));
+                }
                 lines.addAll(ViewerPages.lines(item.key()));
             }
         });

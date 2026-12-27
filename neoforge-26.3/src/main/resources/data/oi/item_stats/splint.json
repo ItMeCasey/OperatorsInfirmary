@@ -1,8 +1,8 @@
 {
   "kind": "splint",
   "use_ticks": 120,
-  "uses": 1,
-  "stack": 4,
+  "uses": 3,
+  "stack": 1,
   "weight": 0.25,
   "fixes": [
     "fracture"
