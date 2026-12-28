@@ -29,7 +29,7 @@ public final class Content {
                 if (spec.uses() > 1) {
                     properties.durability(spec.uses());
                 } else {
-                    properties.stacksTo(stackSize(name, spec));
+                    properties.stacksTo(stackSize(name));
                 }
                 Item item = new OiItem(name, properties);
                 ITEMS.put(name, item);
@@ -43,7 +43,7 @@ public final class Content {
     }
 
     /** Stack size for single-use food & drink items (3-5); all meds and multi-use items use durability (stack size 1). */
-    public static int stackSize(String name, ItemSpec spec) {
+    public static int stackSize(String name) {
         return switch (name) {
             // Small/lightweight single-use snacks -> 5
             case "beef_jerky", "chocolate", "cookies", "crackers",
