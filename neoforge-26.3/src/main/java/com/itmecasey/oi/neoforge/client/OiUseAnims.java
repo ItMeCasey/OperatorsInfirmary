@@ -38,6 +38,9 @@ import org.joml.Vector3f;
  * for every {@code oi:} item.
  */
 final class OiUseAnims {
+    private static final Vector3f UNIT_Y = new Vector3f(0.0F, 1.0F, 0.0F);
+    private static final Vector3f SCRATCH_DIR = new Vector3f();
+    private static final Quaternionf SCRATCH_ROT = new Quaternionf();
     private static final float ARM_HAND_Y_BLOCKS = 10.0F / 16.0F;
     private static final float ARM_PIVOT_X_BLOCKS = 5.0F / 16.0F;
     private static final float ARM_PIVOT_Y_BLOCKS = 2.0F / 16.0F;
@@ -174,8 +177,8 @@ final class OiUseAnims {
         boolean hasSleeve = isRight ? avatar.showRightSleeve : avatar.showLeftSleeve;
         boolean slim = avatar.skin.model() == PlayerModelType.SLIM;
 
-        Vector3f dir = new Vector3f(target.hx() - target.sx(), target.hy() - target.sy(), target.hz() - target.sz()).normalize();
-        Quaternionf rot = new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), dir);
+        Vector3f dir = SCRATCH_DIR.set(target.hx() - target.sx(), target.hy() - target.sy(), target.hz() - target.sz()).normalize();
+        Quaternionf rot = SCRATCH_ROT.rotationTo(UNIT_Y, dir);
         float baseX = target.hx() - dir.x * ARM_HAND_Y_BLOCKS;
         float baseY = target.hy() - dir.y * ARM_HAND_Y_BLOCKS;
         float baseZ = target.hz() - dir.z * ARM_HAND_Y_BLOCKS;

@@ -105,6 +105,7 @@ final class HealthTab {
         // core-bypass: Core cannot add to another mod's or the game's screen
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Foreground.class, HealthTab::render);
         // Always restore the cursor if the screen closes mid-drag.
+        // core-bypass: Core cannot add to another mod's or the game's screen
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Closing.class, event -> cancelDrag());
         // the foreground is over the window and its slots and under the stack on the cursor
         // ahead of others, so that a click on the tab is nobody else's
